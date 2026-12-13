@@ -7,16 +7,17 @@ work in progress, and no working OpenIPC video stream has been demonstrated.
 
 ## OpenIPC port: current state
 
-Last reviewed: **2026-11-19**. These are separate evidence gates, not a
-percentage of completion.
+**2026-12-14** · The physical X4C-WQ uses a SmartSens SC223A. See the
+[live readback and host test](docs/x4c-wq-readback.md). The next milestone
+is a sensor-origin H.265 capture using upstream libxmv200 on the stock kernel.
 
 | Gate | State | What the evidence supports |
 | --- | --- | --- |
-| Build | Verified locally | A maintained media probe builds and installs through a Buildroot package. A complete distributable firmware image is not established. |
+| Build | Verified locally | [Firmware and U-Boot builds](docs/upstream-build-checkpoint-20261127.md) completed. The standalone ARM capture tool and sensor tunings also built. |
 | Offline boot | Verified locally | The XM530V200 QEMU setup reaches a login prompt. This does not emulate a working image sensor or video encoder. |
 | Modules and device access | Partial | All 18 Xiongmai modules loaded in a local QEMU smoke; the source-built probe opens `/dev/sys`, `/dev/vpss`, `/dev/h265`, and `/dev/venc_info` in safe mode, without issuing ioctls. |
-| Encoder ABI | In progress | Saved-flash `Sofia` and `hevc.ko` match the analyzed variant. A bounded tracer now runs on the stock camera, but encoder payload fields remain unmapped. |
-| Stock sensor and frame timing | Partial | Live readback reports numeric sensor ID 41, linear MIPI and 1928×1088 active area. A long stock-stream sample averaged 6.68 fps after an earlier near-20 fps sample; cause and chip model are unknown. |
+| Media pipeline | Pending hardware test | The port now uses upstream libxmv200 for sensor, ISP and encoder support. |
+| Stock sensor | Verified | SC223A, numeric ID 41, linear MIPI, 1928×1088 active area and 1920×1080 VI output. |
 | Video | Unverified | No real H.265 elementary stream has been produced and independently decoded from this OpenIPC port. |
 | Physical deployment | OpenIPC not tested | Owner-authorized RAM-only tools have run on the stock camera after a verified read-only flash backup. No OpenIPC image has been booted on that camera. |
 
@@ -91,7 +92,7 @@ investigation and a documented **decoding-bug correction** (a PC-relative `LDR`
 | --- | --- |
 | **Codec?** | **H.265 (HEVC)** on *both* streams — live `get_encode_info`: Main 4M@20 fps/8192 kbit/s, Extra D1@10 fps/2048 kbit/s, +8 kHz mono G.711 A-law audio. **No working camera-side H.264** (a menu/advertised H.264 sends *no frames*). |
 | **Native 2560×1440?** | **Cels:** no — 1920×1080 capture enlarged to a 2560×1440 destination (`2M->4M`). **Pagalms:** 1920×1080 after the matching upgrade; sensor not independently measured. |
-| **Sensor?** | Current cels readback reports numeric ID **41**, linear MIPI and a 1928×1088 active area. The chip model is **not yet verified** from the live device; the earlier SC223A attribution is a hypothesis. Pagalms' sensor is unverified. |
+| **Sensor?** | The X4C-WQ returned the [SC223A chip and variant IDs](docs/x4c-wq-readback.md). Pagalms' sensor is unverified. |
 | **25 fps real?** | An earlier tested mode held about 20 fps despite a 25 fps request. A later long stock-stream sample averaged about **6.7 fps**. The change is unexplained, and neither proves sensor exposure cadence. |
 | **PCM audio?** | No higher-quality camera-side PCM path — RTSP stayed 8 kHz mono G.711 A-law after an LPCM request. |
 | **Backdoor ports?** | None. Only `80`/`8085` (web), `554` (RTSP), `34567` (DVRIP), `2323` (pre-existing NFS) — **no SSH/telnet/debug** (live, closed). |
@@ -181,7 +182,7 @@ the roadmap #1 runtime-value question.
 
 - **Cels** — earlier configuration showed 1920×1080 capture enlarged to a
   2560×1440 destination. Current readback reports numeric sensor ID 41,
-  linear MIPI and a 1928×1088 active area; chip model remains unverified.
+  linear MIPI and a 1928×1088 active area on the confirmed SC223A.
   An earlier tested mode held 20 fps after a 25 fps request, while a later
   long stock-stream sample averaged about 6.7 fps. The cause is unknown.
 - **Pagalms** — 1920×1080 main + 800×448 substream HEVC after the matching

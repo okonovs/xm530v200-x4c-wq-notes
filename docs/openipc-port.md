@@ -1,6 +1,9 @@
 # OpenIPC port: evidence and open questions
 
-Last reviewed: 2026-11-19. This page summarizes the local development work in
+**2026-12-14 update** · [Live SC223A evidence and single-stream layout](x4c-wq-readback.md)
+supersede the earlier sensor hypothesis. Physical OpenIPC video remains unverified.
+
+The following 2026-11-19 review summarizes the local development work in
 plain language. The public `main` branch contains an earlier experimental
 `media-probe/` source and a dated QEMU smoke script, but not the current
 maintained Buildroot package source, all build inputs, vendor modules, or
@@ -24,7 +27,7 @@ intermediate observation. None alone establishes video.
 | Offline boot | Verified locally | QEMU reaches a login prompt. A shareable current image and complete build recipe remain to be published. |
 | Module and device access | Partial | All 18 Xiongmai modules loaded in a local smoke; the probe opened exact video device paths. Access alone says nothing about encoding. |
 | Encoder interface | Partial | Saved-flash `Sofia` and `hevc.ko` hashes match the analyzed TB variant; the current RAM image is not independently matched. Static request sizes are known, but live payload field meanings remain unknown. |
-| Stock sensor and timing | Partial | Runtime readback reports sensor ID 41 and linear MIPI; long stock stream averaged 6.68 fps after an earlier near-20 fps sample. Chip model and physical exposure cadence remain unknown. |
+| Stock sensor and timing | Partial | Live register reads confirmed SC223A. Physical exposure cadence remains unknown. |
 | Live tracing | Partial | A controlled ARM child was traced and explicitly detached on the camera. One vendor-app thread was traced for three seconds with zero ioctl requests observed; other threads and configuration paths were not covered. |
 | Video | Open | Capture H.265 elementary-stream bytes from the port and decode frames with an independent decoder. |
 | Physical deployment | OpenIPC untested | Read-only flash backup and RAM-only tools on the stock camera are verified; no OpenIPC image has booted on the physical camera. |
