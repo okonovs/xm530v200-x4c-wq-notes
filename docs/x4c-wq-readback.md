@@ -36,3 +36,14 @@ and two DVP pairs. The next test will check the vendor module interfaces
 before attempting a bounded RAM capture. Success requires a private copy
 of sensor-origin upstream H.265, error-free ffprobe and ffmpeg results,
 frame count, dimensions and hashes of the modules and configuration.
+
+## Host check for incomplete captures
+
+The [pinned encoder test](https://github.com/OpenIPC/openxiongmai/blob/76bfc5b67b7e26450ddefe2d2087bcf2fbf18f34/tools/xmv200-test/main.c#L350-L367)
+increments its frame count without checking the write or final close result.
+Compare both host counts with the requested total on the copied file.
+
+For an offline control, a synthetic 1920×1080 HEVC stream at 20 fps gave
+200 frames in ffprobe and 200 in ffmpeg with zero decode errors. A stream
+copy ending after 199 complete frames also decoded cleanly. The explicit
+200-frame check rejected that copy. Neither sample came from the camera.
