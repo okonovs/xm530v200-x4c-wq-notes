@@ -107,3 +107,23 @@ The candidate manifest still fails a negative control. A synthetic new
 startup entry that creates a marker under `/etc` was flagged by the scanner
 and still included in the list. An unfamiliar entry or an unresolved helper
 must block acceptance until reviewed. No startup script was executed.
+
+## Checking a proposed startup selection
+
+Run `python3 tools/test-startup-selection.py` for the offline regression
+tests. The independent checker rejected the previous candidate because of
+unresolved dependencies. Adding the synthetic marker script also triggered
+both a selection mismatch and a flagged entry.
+
+Use `python3 tools/check-startup-selection.py INIT_DIR MANIFEST REVIEWED`
+with an extracted init.d directory and two JSON files. MANIFEST lists
+`included_scripts` and `excluded_scripts` as objects with a `name` field,
+`forbidden_steps` as objects with a `script` field, and
+`unresolved_dependencies` as an array. REVIEWED maps each separately
+reviewed, selected script name to its lowercase SHA-256 digest. Keep that
+map independent of the candidate. Generating it from the candidate during
+validation defeats the check.
+
+This is a consistency check only. It cannot certify the manifest's claims
+about helper programs or storage. The nightly rcS enumerates scripts itself
+and does not consult the JSON. No boot path was changed.
