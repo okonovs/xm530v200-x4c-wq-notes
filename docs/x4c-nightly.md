@@ -127,3 +127,17 @@ validation defeats the check.
 This is a consistency check only. It cannot certify the manifest's claims
 about helper programs or storage. The nightly rcS enumerates scripts itself
 and does not consult the JSON. No boot path was changed.
+
+## Selection regression follow-up
+
+Three subsequent offline revisions rejected the unknown marker fixture.
+All three still selected a copy of S01printktime whose contents were
+replaced with a simulated write to an unrelated file under /etc. The
+separate digest check above remains necessary. The nine selected names
+were identical across all three revisions, with Majestic and networking
+already excluded in the first. This selection cannot provide live RTSP.
+
+The last revision put rcS in the excluded list. That conflicts with the
+checker's S-prefixed inventory. Review rcS separately as the launcher.
+Changing its classification has no effect on what the image executes.
+No target scripts were run.
