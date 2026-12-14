@@ -81,3 +81,8 @@ The host review found four conditions that matter for a temporary boot.
 
 These findings come from the nightly startup text and host tests. Physical
 OpenIPC boot and streaming remain unverified.
+
+The [corrected crash model](../tools/check-majestic-window.py) now drops
+expired events on every crash. Run `python3 tools/check-majestic-window.py`
+for 626 timing checks, including the exact 600-second boundary. This models
+restart delays without an upgrade lock. It does not start Majestic.
