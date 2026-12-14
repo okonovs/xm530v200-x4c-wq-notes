@@ -86,3 +86,24 @@ The [corrected crash model](../tools/check-majestic-window.py) now drops
 expired events on every crash. Run `python3 tools/check-majestic-window.py`
 for 626 timing checks, including the exact 600-second boundary. This models
 restart delays without an upgrade lock. It does not start Majestic.
+
+## Additional startup checks
+
+The host manifest now excludes S30customizer. Four more paths need
+attention before a temporary boot. These are potential effects in the
+nightly scripts. The backing filesystem determines whether writes persist.
+
+| Script | Effect to account for |
+| --- | --- |
+| S02fakehwclock | Calls the clock helper with `save` on stop. Checking only start misses this path. |
+| S31hostname | Can update the hostname, hosts file and automatic naming marker under `/etc`. |
+| S49ntpd | If the live configuration is missing and a ROM copy exists, it attempts to restore `/etc/ntp.conf`. |
+| S99rc.local | Delegates to local scripts whose effects need separate review. |
+
+S36zram targets the compressed RAM device. Its presence does not establish
+that the board has enough free memory or that the module loads.
+
+The candidate manifest still fails a negative control. A synthetic new
+startup entry that creates a marker under `/etc` was flagged by the scanner
+and still included in the list. An unfamiliar entry or an unresolved helper
+must block acceptance until reviewed. No startup script was executed.
