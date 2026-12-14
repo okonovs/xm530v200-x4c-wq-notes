@@ -36,3 +36,24 @@ The image init script includes conditional flash erase and writable overlay
 paths. A RAM-only boot must exclude those paths and persistent startup writes.
 Recovery, Wi-Fi association, management, sustained RTSP and physical HEVC
 decode remain unverified under OpenIPC.
+
+## Wi-Fi startup check, 2026-12-14
+
+The stock boot log identifies a USB device with ID `007a:8888`. The nightly
+AltoBeam module advertises that exact alias. Run the following on the host
+with squashfs-tools installed and the extracted rootfs in the current directory.
+
+```sh
+python3 "$NOTES/tools/check-x4c-wifi.py" rootfs.squashfs.xm530v200
+```
+
+In this image, S40network selects wireless only with a nonempty `wlandev`
+from the boot environment or `/etc/wlandev`. Without it the script tries
+Ethernet if present. The verified stock environment backup lacks both
+`wlandev` and `wlanssid`. The image has neither `/etc/wlandev` nor
+`/etc/wlan.conf`. A RAM-only test therefore needs a way to supply both
+the board selection and private network settings before network startup.
+
+The USB script names X2-WQ2 and X6C-WEQ profiles with different power pads.
+Neither establishes the X4C-WQ mapping. The stock GPIO number alone does
+not identify the corresponding pad. No profile was applied.
