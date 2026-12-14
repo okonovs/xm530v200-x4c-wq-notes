@@ -8,8 +8,9 @@ work in progress, and no working OpenIPC video stream has been demonstrated.
 ## OpenIPC port: current state
 
 **2026-12-14** · The physical X4C-WQ uses a SmartSens SC223A. See the
-[live readback and host test](docs/x4c-wq-readback.md). The next milestone
-is a sensor-origin H.265 capture using upstream libxmv200 on the stock kernel.
+[live readback and host test](docs/x4c-wq-readback.md). The goal is a working
+OpenIPC boot with networking, management and live video. A stock-kernel
+capture is an intermediate test. See the [nightly image audit](docs/x4c-nightly.md).
 
 | Gate | State | What the evidence supports |
 | --- | --- | --- |
