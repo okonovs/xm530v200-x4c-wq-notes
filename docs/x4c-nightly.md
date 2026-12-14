@@ -141,3 +141,24 @@ The last revision put rcS in the excluded list. That conflicts with the
 checker's S-prefixed inventory. Review rcS separately as the launcher.
 Changing its classification has no effect on what the image executes.
 No target scripts were run.
+
+## Volatile Wi-Fi inputs for offline review
+
+With Python 3.9 or later, run the following against an extracted copy of
+the pinned nightly. Use a new output directory outside the extracted tree.
+
+```sh
+python3 tools/x4c-wifi-volatile.py extracted-root review-output
+```
+
+The two review copies preserve environment precedence. S40network reads
+the fallback device selector from `/run/x4c/wlandev`. Both its fallback
+configuration check and the wlan0 pre-up reader use `/run/x4c/wlan.conf`.
+Replaying the patch against freshly extracted files reproduced both output
+hashes. The generator checks input and output hashes and never executes
+the scripts. The copies are for review only.
+
+The image declares /run as tmpfs. Actual use would require verifying the
+mount and provisioning both inputs privately before network startup.
+This change supplies neither settings nor a power-pad assignment.
+USB binding, association and remote access remain unverified.
