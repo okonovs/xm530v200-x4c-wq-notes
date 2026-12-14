@@ -32,8 +32,8 @@ substituting SC223AP failed as expected. The 20 fps setting is a target.
 The crop, lane count, clocks and GPIO assignments still need hardware checks.
 
 The host build produced a static ARM xmv200-test and validated 66 tunings
-and two DVP pairs. The next test will check the vendor module interfaces
-before attempting a bounded RAM capture. Success requires a private copy
+and two DVP pairs. The stock interface check below blocked capture.
+Success requires a private copy
 of sensor-origin upstream H.265, error-free ffprobe and ffmpeg results,
 frame count, dimensions and hashes of the modules and configuration.
 
@@ -47,3 +47,23 @@ For an offline control, a synthetic 1920×1080 HEVC stream at 20 fps gave
 200 frames in ffprobe and 200 in ffmpeg with zero decode errors. A stream
 copy ending after 199 complete frames also decoded cleanly. The explicit
 200-frame check rejected that copy. Neither sample came from the camera.
+
+## Physical capture preflight, 2026-12-15
+
+The stock kernel exposes `/dev/vi`, `/dev/sys`, `/dev/venc_info` and
+`/dev/h265`. It has no `/dev/vpss`, no vpss entry in `/proc/misc` and no
+separate vpss module in `/proc/modules`. The online VPSS status in the
+stock diagnostic interface does not establish a userspace device.
+
+For the [XM530V200 chip entry](https://github.com/OpenIPC/openxiongmai/blob/225541df0536089ee5812758593efc5012a02ebe/libraries/libxmv200/chip.c#L39-L60),
+[layout startup](https://github.com/OpenIPC/openxiongmai/blob/225541df0536089ee5812758593efc5012a02ebe/libraries/libxmv200/board.c#L1150-L1189)
+requires that device before MMZ reset. Both files matched the pinned
+76bfc5b build sources byte for byte. The [low-memory online path](https://github.com/OpenIPC/openxiongmai/blob/225541df0536089ee5812758593efc5012a02ebe/libraries/libxmv200/board.c#L432-L457)
+also checks for open_isp and open_vpss. The nightly includes both modules.
+Compatibility with this stock kernel remains unverified.
+
+The vendor-only trial stopped at preflight. Stock service shutdown has
+watchdog and persistent logging implications. No upstream initialization,
+module replacement or capture was attempted. After a stock reboot the host
+received 12 HEVC packets at 1920×1080 over RTSP. This confirms stock recovery
+only.
