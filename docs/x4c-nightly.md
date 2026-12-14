@@ -162,3 +162,20 @@ The image declares /run as tmpfs. Actual use would require verifying the
 mount and provisioning both inputs privately before network startup.
 This change supplies neither settings nor a power-pad assignment.
 USB binding, association and remote access remain unverified.
+
+## Combined offline review
+
+Use `python3 tools/x4c-wifi-volatile.py --bundle extracted-root review-output`
+to generate five non-executable review copies from the same pinned image.
+The tool combines the two wireless edits, the 64 MiB loader correction
+and two startup edits. It validates all five inputs before creating output.
+
+S95majestic and S98crashlog share `/run/x4c/crash`. The latter retains
+the original pstore records on both the duplicate and new archive paths.
+A copy held in RAM can disappear on reboot. Retained records can recur,
+and archive size must fit the available RAM.
+
+These files alone cannot boot a camera. They leave the image's init,
+overlay mounts and boot counter logic untouched. Mount verification,
+private runtime directory creation, watchdog behavior and physical
+recovery remain separate prerequisites. No target code was executed.

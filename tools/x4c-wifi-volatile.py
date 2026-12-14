@@ -1,5 +1,6 @@
 """Generate review copies of the pinned X4C-WQ Wi-Fi startup files offline."""
 import argparse
+import runpy
 from hashlib import sha256
 from pathlib import Path
 
@@ -17,20 +18,50 @@ FILES = {
 }
 
 
-def generate(root, output):
+CRASH = {
+    "etc/init.d/S95majestic": (
+        "918ae92e7f1eab8592e6fe51893c64dbea5c239e2980f392242a413b2e43822f",
+        "5149ecbc653a3bc1615a8e4f210382971aebfe125b5f6323adf133da24364927",
+        (b"crash",),
+    ),
+    "etc/init.d/S98crashlog": (
+        "a16b3013477b17d4f4e2e38794b84ad8645377c0c1c4058131815f719aae8c64",
+        "122be3a0285d302ef301f47b6d4db6c2e7cbe3f2b47682d88d3f344b1e3556af",
+        (b"crash",),
+    ),
+}
+
+
+def read_input(root, name):
+    path = root / name
+    if path.resolve() != path or not path.is_file():
+        raise ValueError(f"missing or indirect input {name}")
+    return path.read_bytes()
+
+
+def generate(root, output, bundle=False):
     root = root.resolve(strict=True)
     if output.resolve().is_relative_to(root):
         raise ValueError("choose a new output directory outside the extracted tree")
     copies = {}
-    for name, (original, patched, leaves) in FILES.items():
-        path = root / name
-        if path.resolve() != path or not path.is_file():
-            raise ValueError(f"missing or indirect input {name}")
-        data = path.read_bytes()
+    files = FILES
+    if bundle:
+        files = FILES | CRASH
+        name = "usr/bin/load_xiongmai"
+        memory = runpy.run_path(str(Path(__file__).resolve().with_name("x4c-memory.py")))
+        copies[name] = memory["corrected"](read_input(root, name)).encode("ascii")
+    for name, (original, patched, leaves) in files.items():
+        data = read_input(root, name)
         if sha256(data).hexdigest() != original:
             raise ValueError(f"unexpected nightly file {name}")
         for leaf in leaves:
             data = data.replace(b"/etc/" + leaf, b"/run/x4c/" + leaf)
+        if name == "etc/init.d/S98crashlog":
+            # A volatile archive cannot replace the original pstore records.
+            delete = b'\trm -f "$PSTORE"/dmesg-* 2>/dev/null\n'
+            if data.count(delete) != 2:
+                raise ValueError("unexpected pstore cleanup")
+            data = data.replace(delete, b"")
         if sha256(data).hexdigest() != patched:
             raise ValueError(f"unexpected edit in {name}")
         copies[name] = data
@@ -46,8 +77,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--bundle", action="store_true",
+                        help="also stage the memory and crash-log review copies")
     args = parser.parse_args()
     try:
-        generate(args.root, args.output)
+        generate(args.root, args.output, args.bundle)
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
