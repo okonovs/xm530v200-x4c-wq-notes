@@ -57,3 +57,27 @@ the board selection and private network settings before network startup.
 The USB script names X2-WQ2 and X6C-WEQ profiles with different power pads.
 Neither establishes the X4C-WQ mapping. The stock GPIO number alone does
 not identify the corresponding pad. No profile was applied.
+
+## RAM startup review
+
+The host review found four conditions that matter for a temporary boot.
+
+- S30customizer can invoke wireless and pin configuration helpers and create
+  marker files under /etc. Skipping S40network alone leaves another path
+  to hardware setup. The proposed startup list still includes S30customizer
+  and cannot be treated as safe for RAM testing.
+- In S40network a MAC override is optional. After a successful wireless
+  helper, the absence of both an SSID and a nonempty wireless configuration
+  causes the script to try Ethernet if present.
+- S95majestic counts crashes strictly less than 600 seconds old. At five
+  crashes it attempts to record a loop under /etc/crash. A host simulation
+  incorrectly counted an event exactly 600 seconds old when later crashes
+  were closer together. This can falsely predict that the service stops.
+- When the boot counter helper is available, S99bootok counts a check as
+  good if Majestic is absent or non-executable, or if its process exists.
+  Eight consecutive good checks trigger an attempt to clear the counter.
+  A RAM test must exclude this action. The checks cannot establish RTSP
+  availability or sensor output.
+
+These findings come from the nightly startup text and host tests. Physical
+OpenIPC boot and streaming remain unverified.
