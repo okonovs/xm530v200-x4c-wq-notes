@@ -100,3 +100,25 @@ sed 's/^fps 20$/fps 12/' docs/x4c-wq.conf | "$tmp/online" "$PACK"
 
 The original layout returns 6 for a rate mismatch. The 12 fps variant
 returns zero. Neither result validates a hardware startup sequence.
+
+## Stock VI interface comparison, 2026-12-15
+
+The archived single-camera VI module agrees with the
+[upstream VI scaler argument layout](https://github.com/OpenIPC/openxiongmai/blob/76bfc5b67b7e26450ddefe2d2087bcf2fbf18f34/libraries/libxmv200/board.c)
+on the following fields. This is a static comparison against the backup.
+
+- Both the channel attribute and bind handlers copy 20 words of 32 bits
+  each. They take the channel from word 1 and the payload from word 4,
+  counting from zero.
+- Tracing the attribute copy into the driver's channel status display
+  gives capture X, Y, width, height, format, destination width and height,
+  mirror, flip, source rate and destination rate in that order.
+- The display indexes RGB888, YUV444 and SP420 in that order. Format 2
+  selects SP420, matching the live stock channel label. The driver's
+  buffer calculation also uses 1.5 bytes per aligned pixel for value 2.
+- The bind handler stores three consecutive words from the payload.
+  This confirms the size and position of the destination tuple. It leaves
+  the encoder module number, system binding and frame delivery unverified.
+
+These checks support testing the VI path on this board. No upstream
+frames have been captured on the camera.
