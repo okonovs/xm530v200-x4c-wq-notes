@@ -122,3 +122,28 @@ on the following fields. This is a static comparison against the backup.
 
 These checks support testing the VI path on this board. No upstream
 frames have been captured on the camera.
+
+## Bounded H.265 capture loop, 2026-12-16
+
+[The single-stream loop](../tools/x4c-capture.c) takes an initialized
+encoder, an output stream, a byte limit and a monotonic deadline. It
+requires channel 0 at 1920×1080 and releases every acquired frame.
+The caller must serialize use of the shared 2 MiB buffer, check close
+errors and discard partial output on failure. Deadline checks occur
+between calls. They cannot interrupt a blocked driver call.
+
+For an offline check, set SDK to openxiongmai revision
+`76bfc5b67b7e26450ddefe2d2087bcf2fbf18f34` and run
+
+```sh
+tmp=$(mktemp -d)
+cc -std=c11 -Wall -Wextra -Werror -I"$SDK/libraries/libxmv200" \
+  tools/x4c-capture.c tools/check-x4c-capture.c -o "$tmp/check" &&
+  "$tmp/check"
+```
+
+With a simulated encoder the check accepted 144 packets at the exact
+byte limit. It rejected a one-byte budget shortfall, expiry at the last
+frame and an empty final packet. A private ARM build linked successfully.
+The check uses synthetic bytes and provides no evidence of video quality,
+hardware operation or successful decoding.
