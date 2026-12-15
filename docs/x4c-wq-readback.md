@@ -67,3 +67,36 @@ watchdog and persistent logging implications. No upstream initialization,
 module replacement or capture was attempted. After a stock reboot the host
 received 12 HEVC packets at 1920×1080 over RTSP. This confirms stock recovery
 only.
+
+## Offline VI experiment, 2026-12-15
+
+The archived single-camera loader selects vi.ko. The archived driver
+compares all five command IDs used by the upstream VI path for init,
+channel attributes, enable, disable and bind. Live channel 0 reports
+1920×1080 SP420. Command IDs alone cannot prove matching argument layouts,
+pixel-format numbering, buffer ownership or encoder setup.
+
+A private ARM build selected VI for one explicit SC223A layout. No
+hardware test ran. The host checker below uses upstream's sensor mode
+matcher and in-memory register recorder with the real XM530V200 tuning
+pack. Its unique online SC223A entry is 1930×1080 and matches linear
+1080p MIPI max at **12 fps**. This is a property of that tuning.
+It does not measure live output. The original 20 fps layout is unchanged.
+
+With the SDK pinned above and PACK pointing to the directory containing
+xm530v200.bin, build on the host without linking the device backend.
+
+```sh
+lib="$SDK/libraries/libxmv200"
+tmp=$(mktemp -d)
+set -- "$lib"/chip.c "$lib"/tunings.c "$lib"/layout.c "$lib"/sns.c
+for f in "$lib"/sns_*.c; do
+    case "$f" in *_tuning.c|*/sns_registry.c|*/sns_dvp_pairs.c) continue ;; esac
+    set -- "$@" "$f"
+done
+cc -std=gnu99 -O1 -I"$lib" tools/check-x4c-online.c "$@" -o "$tmp/online"
+sed 's/^fps 20$/fps 12/' docs/x4c-wq.conf | "$tmp/online" "$PACK"
+```
+
+The original layout returns 6 for a rate mismatch. The 12 fps variant
+returns zero. Neither result validates a hardware startup sequence.
