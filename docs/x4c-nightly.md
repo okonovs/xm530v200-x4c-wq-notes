@@ -773,3 +773,21 @@ That state starts at zero in a newly loaded module. The
 changes a software flag. Neither path establishes completion of pending
 stock VI memory writes before buffer reuse. The reviewed VPSS source
 matched at revisions 76bfc5b and 19e7466.
+
+### 2026-12-17 — Passive device checks on stock hardware
+
+A separate RAM-only probe ran the same module and device checks as the
+offline capture build. Both correctly rejected the stock configuration.
+The probe verified matching device numbers for h265, venc_info, rgn,
+isp, sys, vb, mmz and i2c0 across the device nodes, kernel misc registry
+and sysfs. The memory device also matched. VPSS was absent from both
+the registry and the device directory.
+
+The live device directory was tmpfs and the hotplug helper was mdev.
+The archived startup script also selects mdev. Automatic node creation
+after driver replacement remains untested. The probe opened no media
+or sensor devices. No drivers were changed.
+
+Ethernet remained up during the check. The boot ID changed after the
+stock reboot and ffprobe received 12 stock 1920×1080 HEVC packets.
+The boot partition hash matched across the reboot.
