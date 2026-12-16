@@ -147,3 +147,33 @@ byte limit. It rejected a one-byte budget shortfall, expiry at the last
 frame and an empty final packet. A private ARM build linked successfully.
 The check uses synthetic bytes and provides no evidence of video quality,
 hardware operation or successful decoding.
+
+## Live stock bindings and buffer mode, 2026-12-16
+
+Two read-only samples of the stock media status started 4.24 seconds
+apart. The system binding table and buffer records resolve the encoder
+ID and routing questions from the static comparison above.
+
+| Stock route | Output | Change in successful encodes |
+| --- | --- | ---: |
+| VI 0 → VENC 0 | 1920×1080 H.265 | +89 |
+| VI 1 → VENC 1 | 800×448 H.265 | +53 |
+| VENC 1 → VENC 2 | 800×448 JPEG, stopped | 0 |
+
+VI 2 sent another 68 frames at 640×240 with no destination listed in
+the system binding table. VI 3 showed zero dimensions and no activity.
+Neither observation establishes a spare capture path. The tables are
+read sequentially and their counters need not align frame by frame.
+
+Both main buffers showed destination ID 7, device 0, channel 0.
+The archived system module assigns VI index 16 and VENC index 7.
+These match the [upstream constants](https://github.com/OpenIPC/openxiongmai/blob/76bfc5b67b7e26450ddefe2d2087bcf2fbf18f34/libraries/libxmv200/board.c#L249-L251).
+
+The stock buffer driver reported mode 1 and two main blocks of
+3,110,400 bytes each, consistent with SP420 at 1920×1080. The pinned
+XM530V200 profile leaves the explicit mode request disabled. A separate
+ARM candidate now requests mode 1 and checks the result. It compiled
+offline. Whether an explicit request is necessary remains unverified.
+
+Stock network and RTSP recovered after reboot with 12 HEVC packets at
+1920×1080. The experimental pipeline was never started on the camera.
