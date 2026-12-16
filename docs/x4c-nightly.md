@@ -179,3 +179,20 @@ These files alone cannot boot a camera. They leave the image's init,
 overlay mounts and boot counter logic untouched. Mount verification,
 private runtime directory creation, watchdog behavior and physical
 recovery remain separate prerequisites. No target code was executed.
+
+## X4C-WQ Wi-Fi power profile, 2026-12-16
+
+The running stock module reports 163 in its Wi-Fi power parameter.
+The boot log independently names 163 and the attached USB device reports
+`007a:8888`. Both copies of the power module in the verified backup
+match byte for byte. Its initialization routine uses the positive parameter
+as a pad index with the same base and four-byte stride as the nightly USB
+helper. The stock cold-start branch and the helper select the same two
+output states in order with two-second delays.
+
+This resolves the earlier pad question. The pinned image already has a
+matching selector, **`atbm603x-xm-v200-pad163`**. The offline Wi-Fi
+checker above verifies its driver and pad against the pinned image.
+The stock driver can skip the initial transition depending on the current
+state. The nightly helper always cycles it. No profile was run on hardware.
+OpenIPC association, interface naming and recovery still require testing.

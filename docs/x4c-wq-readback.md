@@ -177,3 +177,22 @@ offline. Whether an explicit request is necessary remains unverified.
 
 Stock network and RTSP recovered after reboot with 12 HEVC packets at
 1920×1080. The experimental pipeline was never started on the camera.
+
+## Does opening stock RTSP free a video channel?
+
+On 2026-12-16 the stock camera showed the same two VI to H.265 routes
+before, during and immediately after a temporary RTSP reader. Free media
+memory stayed at 8,464 KiB. VI 2 continued to send frames and its buffer
+failure counter increased. VI 3 showed zero activity in all three samples.
+
+Sofia held the encoder queue and watchdog throughout both ownership
+samples. The ISP process and wireless daemon also held VI. The archived
+VI driver takes a separate path for channel 3. Its idle counters do not
+establish that it accepts another full-resolution stream.
+
+The [upstream frame reader](https://github.com/OpenIPC/openxiongmai/blob/76bfc5b67b7e26450ddefe2d2087bcf2fbf18f34/libraries/libxmv200/venc.c#L1403-L1442)
+gets the channel number with the returned frame. It has no channel
+selector on that call. The normal layout startup also resets shared
+media memory. Running either operation alongside Sofia could interfere
+with stock video. Neither was attempted. Stock network and RTSP recovered
+after reboot with 12 HEVC packets at 1920×1080.
