@@ -293,3 +293,30 @@ echo '{"rows":["vi 100 2 rgn, Live","rgn 100 0 - Live"],"media":["vi"]}' | pytho
 
 This synthetic case reports one residual reference and one external
 holder (rgn). Zero residual references alone cannot establish safe removal.
+
+### What a successful channel stop actually means
+
+The archived Sofia ARM instructions resolve the channel-stop dispatch
+through the channel object's method table and the default encoder table.
+The first method removes a matching active callback. Reaching the lower
+stop routine depends on a separate feature check, the remaining callback
+count reaching zero and the stream's active bit being set.
+
+For an active normal stream, the lower CaptureStop routine calls
+XM_MPI_VENC_StopRecvPic. **Even when that call fails**, CaptureStop
+can print the failure, clear its stream flag, print success and return
+zero. REA/Ghidra and the ARM branch trace agree on this fallthrough.
+Neither that return code nor the final log line establishes that the
+encoder stopped or that VI and MMZ are free.
+
+The archived wireless daemon stores VI and MMZ descriptors in separate
+process-wide slots initialized to -1. Its frame and mapping paths reuse
+those descriptors. The examined media wrappers have no direct branch
+to the imported close function. This does not exclude indirect cleanup
+or cleanup elsewhere. The saved live descriptor sample independently
+shows both devices open in the wireless daemon.
+
+A future handoff must independently check device ownership and module
+references after any proposed release. There is still no verified path
+to release both handles while the wireless daemon continues running.
+No service was stopped for this analysis.
