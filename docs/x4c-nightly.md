@@ -671,3 +671,34 @@ remained absent at both checks. Other writes cannot be excluded.
 The boot ID changed, uptime fell from 24895.82 to 17.67 seconds and
 host ffprobe verified 12 stock HEVC packets at 1920×1080 over Ethernet.
 No upstream video was attempted.
+
+### 2026-12-17 — All eleven stock media modules reached zero residual references
+
+Two wired trials used the independent stock reboot timer and kept the
+launcher suspended. Each trial left the stock modules loaded. The
+[reference checker](../tools/check-x4c-refs.py) subtracts named module
+dependencies from the kernel reference counts.
+
+| Services stopped | Before | First sample | Later sample |
+| --- | ---: | ---: | ---: |
+| Sofia and ISP | 14 | 12 | 2 |
+| Wireless daemon, Sofia and ISP | 14 | 10 | 0 |
+
+In the first trial the ISP was still present with five threads in the
+first sample and gone in the later sample. The wireless daemon held VI
+and MMZ descriptors, matching the two remaining residual references.
+The stock ISP termination handler waits for an internal worker, so
+a single early snapshot can miss the release.
+
+In the combined trial the later scan found no monitored media descriptors.
+One module still depended on VI and four depended on MMZ. All eleven
+media modules had zero residual references individually. The separate
+log module also reached zero. Ethernet route and interface snapshots
+matched the baseline. This establishes a window to assess driver
+handoff. It does not prove that DMA stopped or unloading is safe.
+
+Both trials produced a new boot ID, restored Sofia, ISP and the wireless
+daemon, and returned 12 stock 1920×1080 HEVC packets to host ffprobe.
+The boot partition hash matched the archive before and after each trial.
+Four monitored launcher paths were absent at both checks in each trial.
+These checks cannot exclude changes elsewhere. No OpenIPC capture yet.
