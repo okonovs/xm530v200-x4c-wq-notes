@@ -51,8 +51,16 @@ In this image, S40network selects wireless only with a nonempty `wlandev`
 from the boot environment or `/etc/wlandev`. Without it the script tries
 Ethernet if present. The verified stock environment backup lacks both
 `wlandev` and `wlanssid`. The image has neither `/etc/wlandev` nor
-`/etc/wlan.conf`. A RAM-only test therefore needs a way to supply both
-the board selection and private network settings before network startup.
+`/etc/wlan.conf`. The X4C-WQ test camera uses
+**Ethernet**. The saved stock sample shows eth0 up. The nightly includes
+an eth0 DHCP configuration, ifup, udhcpc and get_mac. With no wireless
+selector, S40network calls ifup eth0 if that interface exists. A wired
+trial needs no Wi-Fi profile or credentials. Ethernet link, DHCP and
+management access under OpenIPC remain untested.
+
+The stock wireless daemon still matters for media ownership. Its archived
+eth0 lookup calls read the host IP, gateway and MAC. These calls alone
+do not establish ownership of Ethernet configuration or DHCP renewal.
 
 The USB script names X2-WQ2 and X6C-WEQ profiles with different power pads.
 Neither establishes the X4C-WQ mapping. The stock GPIO number alone does
