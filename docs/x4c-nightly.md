@@ -755,3 +755,21 @@ ISP and the wireless daemon. Host ffprobe received 12 stock HEVC packets
 at 1920×1080 over Ethernet. The boot partition hash matched the archive
 before and after the trial. The four monitored launcher paths were
 absent at both checks. No upstream capture was attempted.
+
+### 2026-12-17 — Device identity checks and the stock handoff gap
+
+The offline Cortex-A5 capture build now checks MMZ and the sensor bus
+as well as the other required character devices. For each of nine misc
+devices it compares the device number with both the kernel misc registry
+and sysfs. It also checks the physical memory device separately.
+The host test exercised 800 simulated combinations, including stale
+numbers, duplicate registrations, missing nodes and symlinks. No driver
+was loaded and these checks have yet to run on the camera.
+
+The upstream [VPSS online worker](https://github.com/OpenIPC/openxiongmai/blob/19e7466e64533e669e5b85df9b176a5285af2b00/drivers/xm530v200_vpss/xm530v200_vpss.c#L902-L936)
+clears store controls when its tracked online dimensions change to zero.
+That state starts at zero in a newly loaded module. The
+[group stop operation](https://github.com/OpenIPC/openxiongmai/blob/19e7466e64533e669e5b85df9b176a5285af2b00/drivers/xm530v200_vpss/xm530v200_vpss.c#L1216-L1227)
+changes a software flag. Neither path establishes completion of pending
+stock VI memory writes before buffer reuse. The reviewed VPSS source
+matched at revisions 76bfc5b and 19e7466.
