@@ -594,3 +594,34 @@ In Sofia the offline review found 99 direct branch sites to a wrapper
 for registering exit callbacks. These are potential registrations,
 not a count of callbacks installed on the running camera. Indirect
 calls remain unresolved. No termination signal was sent in this review.
+
+## Physical release of the wireless daemon, 2026-12-16
+
+The camera used Ethernet for the management connection. With the
+independent 15-second stock reboot timer armed and verified, a RAM helper
+checked the wireless daemon's executable, parent, start time, VI and MMZ
+handles and absence of observed flash handles or flash mappings. It
+suspended the daemon, repeated the checks and forcibly stopped only that
+process to avoid its normal Wi-Fi reconfiguration handler.
+
+The post-stop scan found no wireless daemon. The only selected device
+descriptors that disappeared were its VI and MMZ handles. The route
+table and interface indices, flags and operational states matched between
+samples. The stock main encoder sequence advanced from 3537 to 3543.
+This does not establish continued Wi-Fi service or exclude transient
+changes between snapshots.
+
+| Module | Total references before | After | After subtracting listed holders |
+| --- | ---: | ---: | ---: |
+| vi | 3 | 2 | 1 |
+| mmz | 7 | 6 | 2 |
+| log | 3 | 2 | 2 |
+
+The [reference checker](../tools/check-x4c-refs.py) counted 14 residual
+references before and 12 after across the eleven media modules listed
+above, excluding log. Sofia and the ISP process still held VI and MMZ.
+No module was unloaded. No watchdog settings were changed.
+
+The timer rebooted the camera. The boot ID changed and uptime fell
+from 501.31 to 17.67 seconds. Both Sofia and the wireless daemon were
+present again. Host ffprobe received 12 stock HEVC packets at 1920×1080.
