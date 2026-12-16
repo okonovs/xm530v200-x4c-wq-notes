@@ -475,3 +475,36 @@ that Sofia and the ISP process have no writable files on flash.
 Neither session stopped a service or changed a module. After each stock
 reboot request the host verified 12 HEVC packets at 1920×1080 at the
 19-second recovery check. This was the stock stream.
+
+## Physical CPU target and file access, 2026-12-16
+
+Both CPUs reported ARM implementer 0x41 and part 0xc05
+([Cortex-A5](https://github.com/torvalds/linux/blob/master/arch/arm/include/asm/cputype.h)).
+The feature list lacks idiva and idivt. The Cortex-A7 build of a
+read-only process metadata reader stopped with an illegal instruction
+(exit 132). Rebuilding the same source with Zig targeting
+`arm-linux-musleabi -mcpu=cortex_a5` ran successfully from verified RAM.
+The A7 binary contained integer division instructions. The faulting
+instruction was not recorded.
+
+Rebuild the library and application together. The guarded private
+capture build now targets Cortex-A5 throughout. Its SHA-256 is
+`29bb3599effdc9c4515d9ad0da3750e8e8f8c2d9fb27b43f1e79a62fb52dc08f`.
+It has not run on the camera. The [local build check](../tools/check-x4c-cpu.py)
+requires pyelftools and checks ELF tags only. It rejected both old A7
+executables and accepted both A5 rebuilds. The nightly Majestic and 13
+libraries identify generic ARMv7-A, outside this local build check.
+
+Two identical snapshots covered 49 processes each with zero reported
+scan errors. The earlier six handles were raw MTD device descriptors.
+The wider scan found a seventh in another process. All seven had
+read/write access, the same device node inode and unchanged file
+positions. No descriptors or mapped files on the mounted writable
+JFFS2 filesystem appeared in either snapshot. These observations cannot
+establish shared file descriptions, exclude transient writes or protect
+against new opens by the launcher. No flash device was opened by the reader.
+
+Only Sofia held the observed watchdog descriptor. Sofia and the ISP
+process both held the JPEG device in addition to the video devices
+reported earlier. After each session stock RTSP returned 12 HEVC packets
+at 1920×1080 at the 19-second check. No media driver was switched.
