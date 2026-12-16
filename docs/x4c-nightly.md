@@ -250,3 +250,46 @@ The [reviewed layout startup](https://github.com/OpenIPC/openxiongmai/blob/76bfc
 resets shared media memory and the encoder. A separate stream number
 does not isolate that startup. No supported way to keep Sofia running
 while starting this stack has been established.
+
+## Media release and watchdog, 2026-12-16
+
+The archived Sofia and libdvr.so match the stock backup byte for byte.
+ARM call analysis found a watchdog creation call and a callback that calls
+WatchdogWrite. REA and the library instructions agree that the active
+write path uses a keepalive request. The creation path requests a timeout
+value of 60. The callback's four-byte argument containing 40 does not
+set that timeout. The actual live interval and time remaining are unknown.
+
+The channel stop routine indexes per-channel and per-stream state and
+has an indirect dispatch. A distinct system exit routine directly calls
+VPSS exit and VENC exit. No direct ARM branch to that system exit routine
+was found in the executable text. Indirect calls remain possible. There
+is no verified handoff that releases all devices and preserves watchdog
+service while leaving the launcher blocked.
+
+All eleven archived modules below register cleanup callbacks. Across
+eight saved snapshots of 28 modules each, the reference counts left
+after subtracting listed module holders were consistent.
+
+| Stock modules | Remaining references per module |
+| --- | ---: |
+| mmz | 3 |
+| vi | 2 |
+| vb, sys, vo, isp, rgn, venc, hevc, jpeg, i2c | 1 |
+
+No listed holder of these modules fell outside this set. The 14 remaining
+references cannot be attributed to individual processes from module counts.
+A separate descriptor sample shows Sofia, isp and wlandaemon each holding
+VI and MMZ. Descriptors may be shared. Stopping a stream alone is
+insufficient evidence that the drivers can be removed.
+
+The [offline checker](../tools/check-x4c-refs.py) accepts JSON on stdin
+with the first five fields of each saved /proc/modules row and the names
+to inspect. Include every row and omit kernel addresses. For example,
+
+```sh
+echo '{"rows":["vi 100 2 rgn, Live","rgn 100 0 - Live"],"media":["vi"]}' | python3 tools/check-x4c-refs.py
+```
+
+This synthetic case reports one residual reference and one external
+holder (rgn). Zero residual references alone cannot establish safe removal.
