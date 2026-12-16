@@ -625,3 +625,20 @@ No module was unloaded. No watchdog settings were changed.
 The timer rebooted the camera. The boot ID changed and uptime fell
 from 501.31 to 17.67 seconds. Both Sofia and the wireless daemon were
 present again. Host ffprobe received 12 stock HEVC packets at 1920×1080.
+
+### 2026-12-16 — Launcher held through the stock reboot timer
+
+On the wired board, the launcher stayed suspended for 30 consecutive
+100 ms checks. The encoder sequence advanced from 2171 to 2194.
+Sofia retained the watchdog descriptor. The module lists matched.
+The helper left the launcher suspended for the independent reboot.
+This trial did not stop Sofia separately or initialize OpenIPC.
+
+Both Sofia raw flash descriptors referred to the boot partition.
+Its pre-trial hash matched the archived backup and the post-boot hash.
+Four monitored launcher paths were absent at both snapshots. These
+checks cannot exclude transient writes or changes elsewhere.
+
+The boot ID changed and uptime fell from 298.24 to 17.68 seconds.
+Sofia and the wireless daemon returned. Host ffprobe received 12 stock
+HEVC packets at 1920×1080. OpenIPC capture remains unverified.
