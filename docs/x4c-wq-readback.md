@@ -196,3 +196,18 @@ selector on that call. The normal layout startup also resets shared
 media memory. Running either operation alongside Sofia could interfere
 with stock video. Neither was attempted. Stock network and RTSP recovered
 after reboot with 12 HEVC packets at 1920×1080.
+
+## A stock reader outside the encoder queue
+
+The wireless daemon held VI during both live ownership samples. Offline
+analysis of the matching stock binary with REA 6.8.0 and Ghidra 12.1.4
+found a routine that requests frames from VI channel 1 and releases them
+on the same channel. An independent ARM instruction check confirmed the
+channel argument and the VI function names. The same channel feeds the
+800×448 H.265 stream in the stock binding table.
+
+This establishes a direct VI interface to investigate. The ownership
+samples cannot establish when the daemon calls it or whether a second
+reader would compete for frames. The next check is how the stock driver
+tracks queue depth and buffer ownership across readers. No device was
+contacted for this analysis.
