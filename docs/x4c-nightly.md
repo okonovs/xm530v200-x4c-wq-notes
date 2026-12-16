@@ -543,3 +543,31 @@ packets at 1920×1080 at the 19-second check.
 Sofia held the watchdog before the pause and stayed running. A hold
 alone does not demonstrate safe service exit or driver replacement.
 No OpenIPC stream was produced.
+
+## Independent recovery on the stock kernel, 2026-12-16
+
+A verified RAM-only helper opened the stock watchdog read-only while
+Sofia was running and closed it successfully. It sent no watchdog
+requests. The observed device was a character device with major 10 and
+minor 130. The archived driver open and release callbacks both return
+zero. A second open does not prove a keepalive handoff.
+
+The helper started a one-shot 15-second monotonic timer. Before closing
+the command socket, the host verified that the timer was parented to
+PID 1 and held only three descriptors, all pointing to /dev/null. The
+timer used the normal stock reboot command. The Mac issued no reboot
+command after arming. The last stock packet report arrived 15.38 seconds
+after the host began the trial.
+
+The boot ID changed and uptime decreased from 277.82 to 17.78 seconds.
+Host ffprobe received 12 stock HEVC packets at 1920×1080. The management
+connection could be opened again. This demonstrates recovery without
+the original command socket while Linux is scheduling normally. It
+does not establish recovery from a kernel hang or a broken Ethernet driver.
+
+Two saved Sofia status samples show SIGTERM caught. The archived
+executable registers a handler for SIGINT and SIGTERM that conditionally
+prints a message and calls exit(0). Its finalizer array has 31 entries.
+The immediate handler alone cannot establish that shutdown avoids
+persistent writes. The trial left Sofia running until normal reboot
+and made no media driver changes.
