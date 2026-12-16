@@ -508,3 +508,38 @@ Only Sofia held the observed watchdog descriptor. Sofia and the ISP
 process both held the JPEG device in addition to the video devices
 reported earlier. After each session stock RTSP returned 12 HEVC packets
 at 1920×1080 at the 19-second check. No media driver was switched.
+
+## Live launcher hold and memory detection, 2026-12-16
+
+A Cortex-A5 RAM helper ran the upstream layout parser and memory query
+on the camera. The 12 fps layout parsed, the stock stack failed the open
+module check as expected, and **xmv200_ram_mb returned 0** (unknown).
+The [upstream query](https://github.com/OpenIPC/openxiongmai/blob/76bfc5b67b7e26450ddefe2d2087bcf2fbf18f34/libraries/libxmv200/sys.c#L165-L190)
+reads mmz_start and mmz_size through sysfs. In the archived vendor module
+both parameters have mode 0000. In the pinned nightly open_mmz module
+both have mode 0444. Verify the live value before starting the open
+pipeline. Do not substitute 64 for an unknown result.
+
+The [standalone preflight](../tools/check-x4c-preflight.c) isolates these
+checks from the private launcher trial. It was cross-compiled offline.
+For the pinned SDK, build with an ARM Zig toolchain as follows.
+
+```sh
+lib="$SDK/libraries/libxmv200"
+zig cc -target arm-linux-musleabi -mcpu=cortex_a5 -O2 -static \
+  -ffunction-sections -Wl,--gc-sections -I"$lib" tools/check-x4c-preflight.c \
+  "$lib/sys.c" "$lib/layout.c" -o check-preflight
+```
+
+The trial paused only the waiting launcher shell. Its stopped state
+was observed in 30 successive checks. The main stock encoder sequence
+advanced from 3082 to 3106 during the hold and to 3117 after resumption.
+The launcher resumed and the independent timer check passed. The host
+parser rejected an underscore in the saved result, so the additional
+RTSP packet count during the trial is unavailable. The saved result
+was verified offline. After reboot, ffprobe verified 12 stock HEVC
+packets at 1920×1080 at the 19-second check.
+
+Sofia held the watchdog before the pause and stayed running. A hold
+alone does not demonstrate safe service exit or driver replacement.
+No OpenIPC stream was produced.
