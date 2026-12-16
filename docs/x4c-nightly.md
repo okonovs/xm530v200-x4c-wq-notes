@@ -642,3 +642,32 @@ checks cannot exclude transient writes or changes elsewhere.
 The boot ID changed and uptime fell from 298.24 to 17.68 seconds.
 Sofia and the wireless daemon returned. Host ffprobe received 12 stock
 HEVC packets at 1920×1080. OpenIPC capture remains unverified.
+
+### 2026-12-17 — Normal Sofia exit on wired stock firmware
+
+With the independent stock reboot timer armed and the launcher paused,
+Sofia received one normal termination request. Two samples showed Sofia
+in zombie state, its launcher still stopped and no remaining monitored
+Sofia descriptors. Both post-exit module snapshots agreed.
+
+| Stock module | References before | After |
+| --- | ---: | ---: |
+| venc | 1 | 0 |
+| sys | 1 | 0 |
+| xm_wdt | 1 | 0 |
+| vi | 3 | 3 |
+| mmz | 7 | 7 |
+
+Residual references across the eleven media modules fell from 14 to
+12. The ISP process still held VI, MMZ, region, H.265, JPEG, VB and ISP
+descriptors. The wireless daemon still held VI and MMZ. Stopping Sofia
+alone leaves the media stack in use. A zero watchdog module count does
+not establish whether the hardware watchdog was still counting.
+
+No drivers were changed. The boot partition hash matched the archived
+backup before and after the trial. All four monitored launcher paths
+remained absent at both checks. Other writes cannot be excluded.
+
+The boot ID changed, uptime fell from 24895.82 to 17.67 seconds and
+host ffprobe verified 12 stock HEVC packets at 1920×1080 over Ethernet.
+No upstream video was attempted.
