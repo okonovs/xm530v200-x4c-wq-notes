@@ -47,6 +47,19 @@ int main(int argc, char **argv) {
     unsigned fps = xmv200_sns_capture_fps(driver, mode, online, &dev, 0);
     printf("%s %ux%u matched=%u requested=%u\n", mode->name,
            online->width, online->height, fps, l.fps);
+    /* Final SC223A output dimensions in the selected mode table. */
+    unsigned dim[4] = {0}, seen = 0;
+    for (int i = 0; i < mode->n; ++i) {
+        unsigned k = mode->regs[i].reg - 0x3208u;
+        if (k >= 4) continue;
+        dim[k] = mode->regs[i].val;
+        seen |= 1u << k;
+    }
+    if (seen == 15)
+        printf("sensor table %ux%u\n", dim[0] * 256 + dim[1],
+               dim[2] * 256 + dim[3]);
+    else
+        puts("sensor table dimensions unknown");
     int result = fps && fps == l.fps ? 0 : 6;
     xmv200_layout_free(&l);
     return result;

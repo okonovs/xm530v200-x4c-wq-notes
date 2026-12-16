@@ -406,3 +406,18 @@ the basic set to 770,048 bytes and the media set to 2,527,232 bytes.
 All regular files matched the inputs after decompression. No image was
 mounted on the camera. No OpenIPC kernel, service, media driver or video
 pipeline was started in this test.
+
+## Physical Majestic dependency check, 2026-12-16
+
+On the stock kernel, all 15 files staged in RAM matched their host
+SHA-256 hashes after readback (4,150,368 bytes total). The nightly
+musl 1.2.4 loader first listed BusyBox dependencies as a control.
+Its list-only check of Majestic then exited 0 with all 13 dependencies
+resolved, including the loader itself. Majestic SHA-256 was
+`85c31f95a181bf15c1a7af848bf726b737e8aab78bd0c09560108eebe76ce9a2`.
+
+The lowest sampled MemFree was 876 KiB. Startup memory remains unknown.
+The test did not enter Majestic, initialize the sensor or produce OpenIPC
+video. After reboot, the automated check lost contact before verifying
+stock RTSP. The owner independently confirmed normal boot and live
+stock video at the recorder.

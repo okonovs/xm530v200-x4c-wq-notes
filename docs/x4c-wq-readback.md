@@ -294,3 +294,15 @@ SHA-256 was `9492b1987bf0c5b2903b75d5358e498b0b4cbd158c1ac9794502571fc102e5e2`.
 The tuning reports 1930×1080, the stock active input was 1928×1088,
 and the requested output is 1920×1080. The host checks do not establish
 physical crop alignment, actual frame rate or successful Majestic startup.
+
+## Sensor output and stock crop stages, 2026-12-16
+
+At 12 fps the host checker reads the final SC223A mode table values
+at 0x3208–0x320b in libxmv200 revision `76bfc5b`. They specify
+1928×1088, matching active MIPI input in both stock readbacks.
+The stock crop report shows VICU at 1930×1088, BPU and VPSS input
+at 1920×1088, then driver output at 1920×1080.
+
+The 1930-pixel width therefore also appears downstream on stock.
+Keep the candidate layout unchanged until physical testing can check
+the crop origin and the tuning's 1080-line window against stock.
