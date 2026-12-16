@@ -7,7 +7,13 @@ work in progress, and no working OpenIPC video stream has been demonstrated.
 
 ## OpenIPC port: current state
 
-**2026-12-14** · The physical X4C-WQ uses a SmartSens SC223A. See the
+**2026-12-16** · Stock VI and OpenIPC's online VPSS driver need the same
+interrupt. A second stock VI reader can consume frames meant for the
+encoder. See [the measured routing and driver checks](docs/x4c-wq-readback.md#which-video-engine-is-active)
+before considering hardware tests. The new ARM capture candidate has
+only been built offline.
+
+The physical X4C-WQ uses a SmartSens SC223A. See the
 [live readback and host test](docs/x4c-wq-readback.md). The goal is a working
 OpenIPC boot with networking, management and live video. A stock-kernel
 capture is an intermediate test. See the [nightly image audit](docs/x4c-nightly.md).

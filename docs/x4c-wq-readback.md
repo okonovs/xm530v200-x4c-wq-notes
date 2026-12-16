@@ -211,3 +211,61 @@ samples cannot establish when the daemon calls it or whether a second
 reader would compete for frames. The next check is how the stock driver
 tracks queue depth and buffer ownership across readers. No device was
 contacted for this analysis.
+
+## Can a second process read VI without disturbing stock video?
+
+The archived VI driver has one queue per channel. Opening VI increments
+a shared counter. Getting a frame removes it from the channel queue.
+Setting depth drains that queue before installing the new value. When a
+bound channel has nonzero depth, completed frames enter this queue first.
+On overflow the oldest frame can continue to the encoder. Releasing a
+frame from userspace instead returns it to the free-buffer path. A second
+reader can therefore divert frames. We did not attempt it on the camera.
+
+To reproduce the static check with a matching backup, compare the channel
+indexing in vi_open, vi_ioctl, vi_set_frame_depth and vi_yuv_store_int
+with the list selection in vb_put_buf. The related
+[XM535W1 implementation](https://github.com/OpenIPC/openxiongmai/blob/76bfc5b67b7e26450ddefe2d2087bcf2fbf18f34/drivers/xm535w1_vi/xm535w1_vi.c#L163-L204)
+illustrates this queue policy on a different chip.
+
+The archived wireless daemon checks system uptime before its channel 1
+read. It skips that path above 300 seconds. Inside the window it sets
+depth 1 and restores 0 on exit. A stock sample near 142 seconds showed
+depth 1. Eight later samples past 300 seconds showed 0. This agrees with
+the code but does not identify which process last set the depth.
+
+## Which video engine is active?
+
+In a fresh stock session on 2026-12-16, three samples spanning 2.51 seconds
+covered the start and end of an RTSP read. The VI store interrupt increased
+by 300 and the first Bayer interrupt by 50. The extended VI store and
+second Bayer counters stayed at zero. Channel 3 uses the extended path
+in the archived module. There is no evidence of an active feed there.
+Stock VI parameters were cut=1 and rst=1. The ISP parameter mode was 0.
+After reboot the host received 12 stock HEVC packets at 1920×1080.
+
+The [open VPSS driver](https://github.com/OpenIPC/openxiongmai/blob/76bfc5b67b7e26450ddefe2d2087bcf2fbf18f34/drivers/xm530v200_vpss/xm530v200_vpss.c)
+requests interrupt 68 without sharing. Stock VI already owns it.
+Treat these as separate driver configurations. The open online path
+also needs the online-mode export from open ISP. The pinned nightly
+contains both open modules.
+
+### Check saved status on a host
+
+Use two saved files from the same boot, in the order shown. The check
+expects the two CPU columns and GIC format observed on this board.
+
+```sh
+cc -std=c11 -Wall -Wextra -Werror tools/check-x4c-modules.c -o check-modules
+./check-modules saved-modules saved-interrupts
+```
+
+The check requires seven live open modules and the expected owner of
+interrupt 68. Exit 0 means the signature matches, 1 means a mismatch,
+and 2 means invalid arguments or an input open failure. It cannot verify
+exclusive access, kernel compatibility, recovery or a working pipeline.
+
+A private ARM build linked this check and the bounded capture loop with
+unmodified libxmv200 at 76bfc5b. Offline checks accepted a synthetic open
+stack and rejected 19 cases including saved stock evidence and mixed
+stacks. No open modules were loaded on the camera.
