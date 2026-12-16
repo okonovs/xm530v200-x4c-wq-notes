@@ -730,3 +730,28 @@ reach unmapped registers. No driver was removed.
 The independent reboot changed the boot ID and restored stock services.
 Host ffprobe verified 12 stock 1920×1080 HEVC packets over Ethernet.
 The boot partition hash matched the archive before and after the trial.
+
+### 2026-12-17 — SC223A standby stopped the observed VI interrupt activity
+
+On the physical wired board the three stock services released all
+residual references across the eleven media modules. VI interrupts
+continued. A RAM helper verified the SC223A ID, variant and active
+stream state, issued the single SmartSens stream-off write used by
+upstream, and read back standby. The stock drivers stayed loaded.
+
+| Interval | Seconds | VI interrupt delta |
+| --- | ---: | ---: |
+| Stock video running | 1.15 | 138 |
+| Services stopped, before standby | 0.54 | 66 |
+| Across the write and settling delay | 0.56 | 18 |
+| Settled standby | 1.08 | 0 |
+
+All nine monitored interrupt counters were unchanged in the final
+interval. The two surrounding module snapshots matched. This short
+quiet interval does not establish DMA completion or safe driver removal.
+
+The independent stock reboot changed the boot ID and restored Sofia,
+ISP and the wireless daemon. Host ffprobe received 12 stock HEVC packets
+at 1920×1080 over Ethernet. The boot partition hash matched the archive
+before and after the trial. The four monitored launcher paths were
+absent at both checks. No upstream capture was attempted.
