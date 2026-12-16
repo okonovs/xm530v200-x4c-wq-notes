@@ -347,3 +347,37 @@ A separate boot path and independent recovery are still required. A
 minimal RAM filesystem would need its own init, Ethernet configuration
 and management service before any media drivers start. The normal
 firmware startup scripts have not been cleared for this purpose.
+
+### Stock boot selection and RAM requirements
+
+The stock boot partition contains multiple copies of environment text.
+Only one candidate passed the CRC check for a 4 KiB aligned environment
+of 4, 8, 16, 32 or 64 KiB. That 64 KiB copy selects serial for all three
+console streams and a one-second boot delay. The default command reads
+the stock kernel partition from flash and boots it. The ARM autoboot
+routine reads the delay and command, polls console input, and passes the
+selected command to the interpreter on timeout.
+
+A separate TFTP kernel boot macro exists, but the default command does
+not call it. No configured network console, automatic TFTP boot or
+boot-count fallback was identified. A TFTP client alone does not provide
+a way to select a temporary kernel from Ethernet. This assessment applies
+to the archived settings. No live bootloader command was issued.
+
+Two private file sets were assembled offline from the pinned nightly.
+The table counts regular file bytes once, excluding archive overhead.
+
+| Contents | Files | Bytes |
+| --- | ---: | ---: |
+| BusyBox, Dropbear and musl | 3 | 1,252,476 |
+| Above plus Majestic, shared libraries and XM530V200 tuning | 17 | 6,954,580 |
+
+For each executable the ARM ELF interpreter resolves within the set
+and all strong dynamic imports have a matching exported name in its
+dependency tree. This check excludes runtime plugin loading, hardware
+access and actual execution. Neither set contains startup scripts, keys
+or a complete bootable root filesystem.
+
+Three saved stock samples reported 1,260 to 1,864 KiB of MemFree.
+Reclaimable memory and actual peak use remain unknown. Staging the full
+set alongside the stock application has no verified memory margin.
