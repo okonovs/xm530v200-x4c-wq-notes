@@ -571,3 +571,26 @@ prints a message and calls exit(0). Its finalizer array has 31 entries.
 The immediate handler alone cannot establish that shutdown avoids
 persistent writes. The trial left Sofia running until normal reboot
 and made no media driver changes.
+
+## Service shutdown paths, 2026-12-16
+
+The archived wireless daemon registers the same handler for TERM,
+INT and HUP. That handler calls a routine that deletes the wireless
+interface, creates it again in managed mode, brings it up and resets a
+RAM-backed status file. This is separate from the wired Ethernet link.
+The normal handler is unsuitable for an unchanged-network trial.
+
+The startup script launches the daemon in the background. The saved
+process tree shows PID 1 as its parent. That does not rule out a restart
+by another service. The daemon holds VI and MMZ, so suspending it alone
+cannot release the stock drivers.
+
+The archived ISP process handles TERM differently. The direct branch
+writes a diagnostic to stderr, sets a shutdown value and calls a routine
+that can wait for a worker thread. A successful signal delivery does
+not establish exit. Check the process and device holders separately.
+
+In Sofia the offline review found 99 direct branch sites to a wrapper
+for registering exit callbacks. These are potential registrations,
+not a count of callbacks installed on the running camera. Indirect
+calls remain unresolved. No termination signal was sent in this review.
