@@ -328,3 +328,22 @@ A future handoff must independently check device ownership and module
 references after any proposed release. There is still no verified path
 to release both handles while the wireless daemon continues running.
 No service was stopped for this analysis.
+
+## Ethernet-first RAM boot feasibility
+
+The local OpenIPC XM530V200 generic kernel configuration selects
+`CONFIG_XMMAC_ETH=y`, and the build log shows the xmmac driver compiling.
+The stock boot log identifies xmmaceth. The wired driver is built into
+this OpenIPC configuration. Physical link and DHCP remain untested.
+
+The backed-up stock kernel lacks a working `kexec_load`. Offline inspection
+matched two ARM system-call tables against all 35 unimplemented slots
+in the first 380 entries of the local Linux 3.10 ARM calls.S reference.
+In both tables entry 347 points to the same stub as those slots. Its ARM
+return value is -38 (ENOSYS). The adjacent entries use different handlers.
+This rules out a standard kexec handoff from this stock Linux image.
+
+A separate boot path and independent recovery are still required. A
+minimal RAM filesystem would need its own init, Ethernet configuration
+and management service before any media drivers start. The normal
+firmware startup scripts have not been cleared for this purpose.
