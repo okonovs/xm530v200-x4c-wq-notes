@@ -702,3 +702,31 @@ daemon, and returned 12 stock 1920×1080 HEVC packets to host ffprobe.
 The boot partition hash matched the archive before and after each trial.
 Four monitored launcher paths were absent at both checks in each trial.
 These checks cannot exclude changes elsewhere. No OpenIPC capture yet.
+
+### 2026-12-17 — Video input interrupts continued after service release
+
+A second combined release on wired stock firmware reached zero residual
+references across the eleven media modules. Two matching late module
+snapshots bracketed the final interrupt samples. Counts sum both CPUs.
+
+| Interrupt | Running delta (1.09 s) | After release (1.30 s) |
+| --- | ---: | ---: |
+| 68 · vi_yuv_store | 131 | 156 |
+| 77 · h265 | 62 | 0 |
+| 78 · jpeg | 0 | 0 |
+| 87 · vicu_bayer_irq0 | 22 | 0 |
+
+Video input continued at about 120 interrupts per second. Interrupt
+counts alone cannot establish DMA activity or memory safety. The quiet
+encoder interval cannot exclude a later interrupt.
+
+In the archived stock modules, closing VI decrements a reference count.
+The VI channel disable path clears a software flag under a lock. Neither
+path directly stops the hardware. HEVC and JPEG cleanup both unmap
+registers before freeing their interrupts, and their interrupt handlers
+read those mappings. A late interrupt during removal could therefore
+reach unmapped registers. No driver was removed.
+
+The independent reboot changed the boot ID and restored stock services.
+Host ffprobe verified 12 stock 1920×1080 HEVC packets over Ethernet.
+The boot partition hash matched the archive before and after the trial.
