@@ -196,3 +196,57 @@ checker above verifies its driver and pad against the pinned image.
 The stock driver can skip the initial transition depending on the current
 state. The nightly helper always cycles it. No profile was run on hardware.
 OpenIPC association, interface naming and recovery still require testing.
+
+## Stock kernel compatibility, 2026-12-16
+
+The pinned nightly passes the offline symbol check against the backed-up
+X4C-WQ kernel. **The running stock media stack conflicts with the open
+drivers.** No module was loaded on the camera during this check.
+
+Run the [checker](../tools/check-x4c-kernel.py) locally with Python 3,
+pyelftools and unsquashfs. Keep the two input files private.
+
+```sh
+python3 tools/check-x4c-kernel.py mtd1.bin rootfs.squashfs.xm530v200
+```
+
+The check validates the uImage header and payload CRCs, decompresses the
+kernel, and compares two sorted export tables with their string pool.
+It found 4,482 kernel exports. The nightly set covers 24 open drivers
+referenced by load_xiongmai, the SD and AltoBeam USB modules and their
+cfg80211 dependency. This includes conditional peripherals. All 405
+distinct strong imports resolve by name, 348 in the kernel and 57 via
+modules.dep dependencies. The printed order is a dependency traversal,
+not a hardware startup sequence.
+
+The modules match the archived stock ARM EABI5 format, 284-byte module
+descriptor size and 3.10.103+ SMP mod_unload ARMv7 p2v8 version tag.
+There are no symbol version CRCs to verify interface types. The online
+VPSS lookup has an open_isp provider for vpss_isp_online. Static imports
+cannot establish all dynamic lookups, hardware timing or runtime safety.
+
+A separate comparison matched the 28 names from the saved running module
+list to archived stock files. Seven open drivers overlap 18 stock exports.
+
+| Open driver | Stock provider | Shared names |
+| --- | --- | ---: |
+| open_acodec | acodec | 1 |
+| open_isp | isp | 4 |
+| open_mmz | mmz | 3 |
+| open_rgn | rgn | 1 |
+| open_vb | vb | 5 |
+| open_vo | vo | 2 |
+| open_vpss | vi | 2 |
+
+This excludes cfg80211, already present under the same name. The stock
+Wi-Fi and watchdog drivers have no strong import dependency on the stock
+media modules. That separation does not extend to userspace. Sofia holds
+both the watchdog and media devices. In archived xm_wdt.ko the registered
+open and release callbacks simply return zero. Closing the descriptor
+cannot be relied on to stop the timer. The stock launcher also writes
+persistent files after Sofia returns.
+
+The [reviewed layout startup](https://github.com/OpenIPC/openxiongmai/blob/76bfc5b67b7e26450ddefe2d2087bcf2fbf18f34/libraries/libxmv200/board.c#L1184-L1192)
+resets shared media memory and the encoder. A separate stream number
+does not isolate that startup. No supported way to keep Sofia running
+while starting this stack has been established.
