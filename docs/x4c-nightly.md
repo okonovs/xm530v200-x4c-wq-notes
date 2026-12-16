@@ -791,3 +791,30 @@ or sensor devices. No drivers were changed.
 Ethernet remained up during the check. The boot ID changed after the
 stock reboot and ffprobe received 12 stock 1920×1080 HEVC packets.
 The boot partition hash matched across the reboot.
+
+### 2026-12-17 — First physical OpenIPC media hot-swaps
+
+Two Ethernet sessions ran on the stock kernel with a 300-second
+fallback reboot armed. Both released the stock services, put SC223A in
+standby, unloaded 13 stock modules and loaded 13 nightly OpenIPC modules
+from RAM. VPSS appeared and both MMZ parameters matched the 34 MiB
+Linux / 30 MiB video split. Neither session booted an OpenIPC kernel.
+
+| Attempt | Capture result |
+| --- | --- |
+| 1 | SC223A online selected. Capture returned 1 without a clip. |
+| 2 | One 1920×1080 stream configured at 12 fps. Encoder creation succeeded. The first VENC_GET_FRAME returned errno 512. |
+
+The second failure occurred before encoding frame zero. The reviewed
+VENC source can return that error after an interrupted or timed-out
+queue wait or an empty dequeue. The cause is unresolved. There were
+no H.265 bytes to decode. Both reboots restored stock VI, removed the
+open modules and returned 12 stock 1920×1080 HEVC packets to ffprobe.
+The boot partition hash matched the archive before and after each run.
+
+The next diagnostic is to sample ISP, VPSS and VENC activity at the
+failed frame request before teardown. Runs paused after two failures.
+
+SHA-256 of the sorted OpenIPC module checksum lines, including a final
+newline, was `140d502fbc345f581840ac59c72b5094fd11c730439b5ade06283d4d77831e93`.
+The layout include hash was `42d6b1ca13fec296a33bbacca58fb9a89cd93015618c680f426ed45646c3c895`.
