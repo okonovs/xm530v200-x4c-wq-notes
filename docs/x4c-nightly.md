@@ -381,3 +381,28 @@ or a complete bootable root filesystem.
 Three saved stock samples reported 1,260 to 1,864 KiB of MemFree.
 Reclaimable memory and actual peak use remain unknown. Staging the full
 set alongside the stock application has no verified memory margin.
+
+### Physical RAM-only userspace check, 2026-12-16
+
+The pinned nightly's BusyBox and musl ran together on the physical
+X4C-WQ under the stock kernel. Both executables were copied into a fresh
+private directory on verified writable ramfs and read back byte for byte
+before execution. Invoking BusyBox through the staged musl loader returned
+`3.10.103+ armv7l` with exit status zero. The process map showed both
+files coming from RAM. The staged BusyBox also read eth0 as up.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| BusyBox | 555656 | `2903d0cccb226844a422824830a213396d6f36de05daf8ab43d322c530f7368a` |
+| musl | 526032 | `0adab3c690472ac86af1313301cc16c6707dceccfc5f634406af97c41c54def2` |
+
+MemFree was 1,276 KiB before staging, 1,024 KiB after both copies and
+1,012 KiB after the commands exited. These samples do not measure peak
+usage. The stock reboot restored network access. Host ffprobe received
+12 stock HEVC packets at 1920×1080.
+
+Separately, host-built XZ SquashFS images with 64 KiB blocks reduced
+the basic set to 770,048 bytes and the media set to 2,527,232 bytes.
+All regular files matched the inputs after decompression. No image was
+mounted on the camera. No OpenIPC kernel, service, media driver or video
+pipeline was started in this test.
