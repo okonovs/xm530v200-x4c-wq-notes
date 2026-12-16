@@ -269,3 +269,28 @@ A private ARM build linked this check and the bounded capture loop with
 unmodified libxmv200 at 76bfc5b. Offline checks accepted a synthetic open
 stack and rejected 19 cases including saved stock evidence and mixed
 stacks. No open modules were loaded on the camera.
+
+## Majestic layout candidate for the Ethernet test camera
+
+The [ISP fragment](x4c-majestic.yaml) is for offline review. It does
+not configure networking, services or driver startup. Do not apply it
+to a running camera. Starting the media pipeline still resets shared
+resources.
+
+The [pinned nightly](x4c-nightly.md) Majestic executable has SHA-256
+`85c31f95a181bf15c1a7af848bf726b737e8aab78bd0c09560108eebe76ce9a2`.
+Its ARM Thumb code reads the layout key in the isp section. A space
+selects inline text. That path copies into a 2,048-byte buffer and
+converts semicolons to newlines before parsing. Use the inline value,
+not a path to the text file.
+
+The 111-byte YAML value expanded to the single-sensor layout with
+only the rate changed from 20 to 12. The host layout parser at
+`76bfc5b` round-tripped it with the expected rate set to 12. The
+online checker above matched the SC223A tuning at 12 fps and rejected
+the original 20 fps request with status 6. The nightly tuning pack
+SHA-256 was `9492b1987bf0c5b2903b75d5358e498b0b4cbd158c1ac9794502571fc102e5e2`.
+
+The tuning reports 1930×1080, the stock active input was 1928×1088,
+and the requested output is 1920×1080. The host checks do not establish
+physical crop alignment, actual frame rate or successful Majestic startup.
