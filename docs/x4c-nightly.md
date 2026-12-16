@@ -421,3 +421,57 @@ The test did not enter Majestic, initialize the sensor or produce OpenIPC
 video. After reboot, the automated check lost contact before verifying
 stock RTSP. The owner independently confirmed normal boot and live
 stock video at the recorder.
+
+## Stock launcher and shutdown, 2026-12-16
+
+The archived launcher matches the script read from the camera byte
+for byte. A saved process tree places the shell running that script
+between the supervisor and Sofia. The script runs Sofia in the foreground
+and then writes four files on the writable JFFS2 partition. The supervisor
+opens a log under /var, which was RAM-backed in the live mount table.
+The persistent copy happens in the shell after the application returns.
+A normal application exit is therefore unsuitable for a RAM-only trial.
+
+The archived init table runs the boot script once and has no Sofia
+respawn entry. It requests an unmount on shutdown. The matching BusyBox
+init shutdown path runs shutdown actions before sending TERM, syncing,
+sending KILL and syncing again. This ordering alone cannot guarantee
+that the unmount succeeds or that the shell stays inactive.
+
+The boot script also has a destructive recovery branch on failure to
+mount the writable partition. Neither of the two saved kernel logs
+showed an erase or JFFS2 error. Those logs cannot exclude userspace
+actions. Do not replay the stock startup scripts for an OpenIPC trial.
+
+In the archived watchdog module the successful initialization path
+requests IRQ 79, starts the watchdog and sets a timeout argument of 60.
+The interrupt handler contains a kernel restart call. The actual live
+countdown and reliable recovery from a driver hang remain unverified.
+
+### Live ownership before releasing any devices
+
+The camera reported stock VI on IRQ 68 and the watchdog on IRQ 79.
+The watchdog interrupt counts were zero on both CPUs. A separate audio
+process was attached to one Sofia thread. No audio was accessed.
+
+The first sample used an unavailable readlink command. Its descriptor
+counts are invalid. A second session used filtered directory listings
+and found the same process relationships and selected device counts in
+two snapshots of eight processes.
+
+| Process | Selected open devices | Flash-backed descriptors |
+| --- | --- | ---: |
+| Supervisor | RAM log | 1 |
+| Launcher shell | None observed | 1 |
+| Sofia | H.265, MMZ, RGN, SYS, VB, VENC, VI, watchdog | 2 |
+| ISP process | H.265, ISP, MMZ twice, RGN, VB, VI | 2 |
+| Wireless daemon | MMZ, VI | 0 |
+
+The other three sampled processes had no matching descriptors. The six
+matches count descriptors, which may be inherited or shared. Access modes
+and actual writes are unknown. Stopping only the launcher cannot establish
+that Sofia and the ISP process have no writable files on flash.
+
+Neither session stopped a service or changed a module. After each stock
+reboot request the host verified 12 HEVC packets at 1920×1080 at the
+19-second recovery check. This was the stock stream.
