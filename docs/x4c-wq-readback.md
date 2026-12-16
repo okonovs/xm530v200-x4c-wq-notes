@@ -260,12 +260,12 @@ cc -std=c11 -Wall -Wextra -Werror tools/check-x4c-modules.c -o check-modules
 ./check-modules saved-modules saved-interrupts
 ```
 
-The check requires seven live open modules and the expected owner of
+The check requires eight live open modules including open_rgn and the expected owner of
 interrupt 68. Exit 0 means the signature matches, 1 means a mismatch,
 and 2 means invalid arguments or an input open failure. It cannot verify
 exclusive access, kernel compatibility, recovery or a working pipeline.
 
-A private ARM build linked this check and the bounded capture loop with
+A private ARM build linked the earlier seven-module check and the bounded capture loop with
 unmodified libxmv200 at 76bfc5b. Offline checks accepted a synthetic open
 stack and rejected 19 cases including saved stock evidence and mixed
 stacks. No open modules were loaded on the camera.
@@ -306,3 +306,28 @@ at 1920×1088, then driver output at 1920×1080.
 The 1930-pixel width therefore also appears downstream on stock.
 Keep the candidate layout unchanged until physical testing can check
 the crop origin and the tuning's 1080-line window against stock.
+
+## Guarding failed device opens, 2026-12-16
+
+In [board.c at 76bfc5b](https://github.com/OpenIPC/openxiongmai/blob/76bfc5b67b7e26450ddefe2d2087bcf2fbf18f34/libraries/libxmv200/board.c#L1452-L1462),
+a failed start forces the started flag before cleanup. With VPSS missing
+but SYS and RGN open, cleanup can clear bindings and regions even before
+the MMZ reset. A standby write also depends on the sensor driver.
+
+The [X4C-only patch](../tools/x4c-early-close.patch) requires all six
+board device opens, including RGN and VB. It skips media teardown for
+a failed open and closes the acquired descriptors. In the pinned SDK
+checkout, check applicability with `git apply --check /path/to/x4c-early-close.patch`.
+
+A host test substituted device opens, closes, sensor and control calls,
+used one sensor with standby enabled and stopped at the MMZ boundary.
+With VPSS missing the original attempted three cleanup operations.
+With the patch, each of six single-open failures closed all five other
+descriptors with zero such calls. With all opens successful, a simulated
+MMZ failure still reached teardown. This test excludes actual driver
+open/close behavior, ISP shutdown and clock restoration.
+
+The patched private ARM build linked successfully. The module check
+accepted one simulated stack and rejected 20 cases including stock.
+This does not make startup safe alongside Sofia or establish a watchdog
+handoff. No module was loaded or hardware initialized for this check.

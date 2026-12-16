@@ -8,11 +8,11 @@
 
 static int x4c_module_check(FILE *modules, FILE *interrupts) {
     static const char *const required[] = {
-        "open_mmz", "open_vb", "open_sys", "open_isp",
+        "open_rgn", "open_mmz", "open_vb", "open_sys", "open_isp",
         "open_vpss", "open_venc", "open_hevc"
     };
     static const char *const conflicts[] = {
-        "mmz", "vb", "sys", "isp", "vi", "open_vi", "vpss", "venc", "hevc"
+        "rgn", "mmz", "vb", "sys", "isp", "vi", "open_vi", "vpss", "venc", "hevc"
     };
     char line[1024], name[64], state[32];
     unsigned seen = 0, stores = 0;
