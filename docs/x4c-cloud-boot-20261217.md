@@ -11,8 +11,7 @@ returned errno 512. No OpenIPC kernel boot or decoded camera frames were establi
 ## Results from the cloud build
 
 - [OpenIPC/firmware at b09a0ab](https://github.com/OpenIPC/firmware/tree/b09a0ab9d691fe3e6c3187911def1031a8e79dcc):
-  `make BOARD=xm530v200_lite` generated the Buildroot configuration. The release
-  checks below use upstream's published binaries, **not** a local rebuild.
+  `make BOARD=xm530v200_lite` generated the Buildroot configuration. The first checks used upstream's published binaries. A clean local build was subsequently completed and boot-tested, as recorded below.
 - Independently cross-compiled [openxiongmai 76bfc5b6](https://github.com/OpenIPC/openxiongmai/tree/76bfc5b67b7e26450ddefe2d2087bcf2fbf18f34)
   with the OpenIPC XM530 toolchain, Cortex-A5, soft-float, Thumb. Built
   `libxmv200.a` and static ARM EABI5 `xmv200-test`. The host-generated XM530V200
@@ -72,6 +71,16 @@ unsquashfs -cat rootfs.squashfs.xm530v200 usr/share/xmv200/xm530v200.bin | sha25
 The December 16 upstream image reached `openipc-xm530v200 login:` in QEMU 10.2.0 with [qemu-bench bfe4e068](https://github.com/OpenIPC/qemu-bench/tree/bfe4e0689f4d672d617d33f74b869f01a0be1c24). QEMU loaded the kernel directly. The unmodified SquashFS mounted read-only from a disposable 8 MiB emulated NOR using the OpenIPC test layout, not the stock partition map. Linux reported 34 MiB and the loader selected 30 MiB for video. Temporary emulator environment data supplied `totalmem=64M`; the camera’s saved environment was not used.
 
 With one sensor configured to the board’s measured ID, the guest initially reported SC223AP because QEMU did not model SmartSens variant register `0x801b`. An emulator-only change made the register configurable while keeping the old default. With the [recorded board readback](x4c-wq-readback.md) value of zero, the unchanged guest reported one **SC223A**, `Starting majestic: OK`, and the OpenIPC login prompt. This confirms startup in the emulator, not a decoded stream. Emulated clock, DMA and missing exFAT warnings remain.
+
+### Source-built artifacts also boot
+
+A clean cloud build of the same upstream revision completed with `make BOARD=xm530v200_lite` (exit 0; 11m19s, no firmware-source edits). The **locally built kernel and locally built filesystem** passed the same isolated QEMU boot: one emulated SC223A, 34 MiB for Linux and 30 MiB for video, and an OpenIPC login prompt. The release image also passed, with separate SC223A and SC223AP discriminator controls. Five host-side gate tests passed. No decoded H.265 stream, stock-layout compatibility, or physical boot is claimed.
+
+| Local artifact | Size | SHA-256 |
+| --- | ---: | --- |
+| Firmware archive | | `f6e2c1671b23434457b296123cc77e590007840e9fb7440823eb2f3af2deb549` |
+| uImage | 1,209,920 B | `70c77a002acf9253e3906e55ae7ed01799078a17e4d5ac948624c64e968dc45a` |
+| SquashFS | 4,886,528 B | `d64b9de1fea4923c4c7f58be9b6ae6673f2ebaa83998af3d0f8b0e2d6d5db974` |
 
 **Next gate:** Validate a reproducible X4C-WQ internal-flash boot configuration, then verify a recoverable physical boot through a supported method. The SD route is not being pursued. No production image is established.
 
