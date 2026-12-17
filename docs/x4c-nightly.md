@@ -861,3 +861,29 @@ SHA-256 digests for reproduction
 Next, keep the 720p layout and limit encoded size for a full 12-second
 capture before testing Majestic RTSP from RAM. OpenIPC kernel boot remains
 unverified.
+
+### 2026-12-18 — Full 12-second physical capture
+
+Kept the 720p layout, tuning and modules above. Set H.265 CBR to
+1,536 kbps with initial QP 43, range 35–51 and GOP 24. The A5 capture
+executable SHA-256 was
+`cc280079d3f32336301099b812375ab0e1d8ad29c61017024c722802a299986e`.
+
+The recorder completed all 144 frames at 12 fps within the 4 MiB limit.
+The private RAM capture copied over Ethernet was 2,186,381 bytes.
+Host ffprobe counted 144 HEVC frames at 1280×720. Strict ffmpeg decode
+also returned 144 frames. Both exited 0 with empty error logs. Stock
+1080p RTSP returned after reboot and the boot partition hash matched.
+
+### Majestic from RAM — startup blocked before RTSP
+
+Both attempts loaded all 13 modules and passed VPSS and memory checks.
+The first startup check failed without a usable log. On the second run,
+direct process supervision recorded Majestic Lite master+f4789af reaching
+SSL initialization, reporting a missing CA bundle and shutting down with
+exit code 0 after 0.06 seconds. No Majestic stream was verified. Both
+reboots restored stock 1080p RTSP and the boot partition hash matched.
+
+The pinned nightly contains the omitted `/etc/ssl/certs/ca-certificates.crt`
+(75,924 bytes, 53 certificates). Next trial should include this file in
+the temporary filesystem and require decoded RTSP frames for a pass.
