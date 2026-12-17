@@ -818,3 +818,21 @@ failed frame request before teardown. Runs paused after two failures.
 SHA-256 of the sorted OpenIPC module checksum lines, including a final
 newline, was `140d502fbc345f581840ac59c72b5094fd11c730439b5ade06283d4d77831e93`.
 The layout include hash was `42d6b1ca13fec296a33bbacca58fb9a89cd93015618c680f426ed45646c3c895`.
+
+### 2026-12-18 — Offline BPU, physical SC223A
+
+Applied the [upstream height rule](https://github.com/OpenIPC/openxiongmai/commit/80e89118b8)
+to the previous capture build and added diagnostic reads at frame retrieval.
+Module and layout hashes matched the previous trial. Capture executable SHA-256
+was `391fd92a24627a00a6f9689ccb3e84e24846036fcf4a966426671dc30f6fd94b`.
+
+All 13 open modules loaded. VPSS and the 30 MiB video pool passed checks.
+The library selected offline processing at height 1080 and configured one
+1920×1080 stream at 12 fps. During encoder creation the MMZ driver reported
+`out of memory stream_chn 100000` (hexadecimal size, 1 MiB). The allocator
+returned no physical block. No frame request ran, so the earlier online
+first-frame failure remains unresolved. No H.265 bytes were available.
+
+Stock VI and 12 stock 1920×1080 HEVC packets were verified after reboot.
+The boot partition hash was unchanged. The next candidate is a single
+1280×720 output with the same sensor mode, frame rate and memory split.
