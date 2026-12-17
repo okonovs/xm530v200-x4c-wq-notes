@@ -60,7 +60,7 @@ sources using the XM530 toolchain, then use `test-x4c-ram.py` with that
 archive and the verified local `uImage.xm530v200`. The RAM source kit
 contains the exact commands and positive/negative output.
 
-**First physical gate:** Verify the board's normal stock boot path before
+**Bench-only physical gate (not available on this X4C-WQ setup):** Verify the board's normal stock boot path before
 attempting any temporary boot. The [archived stock review](x4c-nightly.md#stock-boot-selection-and-ram-requirements)
 finds serial console selection and a dormant TFTP macro, not a verified
 transfer method or initramfs handoff. The stock kernel does not expose
@@ -86,6 +86,12 @@ scheduling; it is not proof of recovery from a hung kernel.
   image, a hang, a missing marker or any need to change persistent state.
   Do not run full OpenIPC RC scripts or use the NOR regression image on the
   camera for this stage. Networking and video would be later tests.
+
+## Current constraint: no UART access
+
+For this camera, UART is unavailable. The [archived stock review](x4c-nightly.md#ethernet-first-ram-boot-feasibility) confirms wired Ethernet management under stock Linux, but it does not identify a configured network bootloader console or automatic TFTP boot. A dormant TFTP macro is not a usable remote selection path. The stock kernel does not implement `kexec_load`. No official supported installation package for this exact device ID was located. The current evidence therefore does not establish a safe remote path to boot the new kernel. Do not select a neighboring model's package or change persistent boot settings to try to work around this.
+
+The remaining no-UART options are to verify an official device-specific update and independent recovery route, or continue targeted RAM-only media work through the existing authorized stock Linux session. The latter can debug frame delivery but cannot establish OpenIPC kernel boot. The observed recovery after a normal stock reboot does not prove recovery if the kernel or Ethernet driver hangs. The QEMU acceptance results above are unchanged.
 
 **Not performed:** No camera or LAN contacted, no bootloader commands or
 flash writes on a device, no stock loader validation, no hardware boot or

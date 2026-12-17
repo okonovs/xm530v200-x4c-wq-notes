@@ -1,3 +1,0 @@
-# Offline candidate only. Hardware startup has not been validated.
-isp:
-  layout: "chip xm530v200;fps 12;sensor SC223A bus=0 addr=0x30 x0=0 y0=0 width=1920 height=1080;stream 1920x1080 sensors=0"
