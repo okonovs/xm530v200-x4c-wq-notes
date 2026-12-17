@@ -836,3 +836,28 @@ first-frame failure remains unresolved. No H.265 bytes were available.
 Stock VI and 12 stock 1920×1080 HEVC packets were verified after reboot.
 The boot partition hash was unchanged. The next candidate is a single
 1280×720 output with the same sensor mode, frame rate and memory split.
+
+### 2026-12-18 — First physical H.265 decode, 720p
+
+The X4C-WQ produced H.265 from its SC223A with the stock kernel, 13 open
+media modules and libxmv200 in RAM. The sensor stayed at 1920×1080 with
+offline BPU processing. Changing the single output to 1280×720 at 12 fps
+allowed encoder creation with the same 30 MiB video pool.
+
+The recorder stopped at its 4 MiB limit before writing frame 62. The
+private file copied over Ethernet contained 4,171,377 bytes. Host ffprobe
+counted 61 HEVC frames at 1280×720. Strict ffmpeg decode produced 61 frames.
+Both exited 0 with empty error logs. This covers about 5.1 seconds at the
+configured rate, short of the planned 10–20 seconds. Stock 1080p RTSP
+returned after reboot and the boot partition hash matched.
+
+SHA-256 digests for reproduction
+
+- Sorted module checksum lines including final newline — `140d502fbc345f581840ac59c72b5094fd11c730439b5ade06283d4d77831e93`
+- Layout include — `9c554b59729cb1e872ecfd1962e24f6572fcf8b4f674d4d8cc5d9971738f6133`
+- Tuning table — `9492b1987bf0c5b2903b75d5358e498b0b4cbd158c1ac9794502571fc102e5e2`
+- Capture executable — `ea0e1fe5fac24cae2a75dba6168b668a80e85cc8a98766eb15a829ac750c40a8`
+
+Next, keep the 720p layout and limit encoded size for a full 12-second
+capture before testing Majestic RTSP from RAM. OpenIPC kernel boot remains
+unverified.
