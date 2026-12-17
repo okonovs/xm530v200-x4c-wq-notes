@@ -86,3 +86,6 @@ A clean cloud build of the same upstream revision completed with `make BOARD=xm5
 
 No camera or LAN contact, device writes, bootloader changes or physical
 boot were part of this run. No device dumps, binaries or credentials are included.
+
+
+[Independent recheck and first physical test gate](x4c-boot-methodology-20261217.md).
