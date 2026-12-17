@@ -67,9 +67,13 @@ unsquashfs -cat rootfs.squashfs.xm530v200 usr/share/xmv200/xm530v200.bin | sha25
 | XM530 toolchain archive | `c88003c5beb4eb9090a1cc03a02439888c25578bfa58924b21ef28a2762b94eb` |
 | Both tuning tables | `9492b1987bf0c5b2903b75d5358e498b0b4cbd158c1ac9794502571fc102e5e2` |
 
-**Next gate:** Try the release kernel with 64 MiB emulated RAM, a 34 MiB
-Linux allocation, and an isolated SD-backed filesystem. Require evidence
-from the mounted filesystem, not just a kernel banner.
+## Internal-flash baseline in QEMU
+
+The December 16 upstream image reached `openipc-xm530v200 login:` in QEMU 10.2.0 with [qemu-bench bfe4e068](https://github.com/OpenIPC/qemu-bench/tree/bfe4e0689f4d672d617d33f74b869f01a0be1c24). QEMU loaded the kernel directly. The unmodified SquashFS mounted read-only from a disposable 8 MiB emulated NOR using the OpenIPC test layout, not the stock partition map. Linux reported 34 MiB and the loader selected 30 MiB for video. Temporary emulator environment data supplied `totalmem=64M`; the camera’s saved environment was not used.
+
+With one sensor configured to the board’s measured ID, the guest initially reported SC223AP because QEMU did not model SmartSens variant register `0x801b`. An emulator-only change made the register configurable while keeping the old default. With the [recorded board readback](x4c-wq-readback.md) value of zero, the unchanged guest reported one **SC223A**, `Starting majestic: OK`, and the OpenIPC login prompt. This confirms startup in the emulator, not a decoded stream. Emulated clock, DMA and missing exFAT warnings remain.
+
+**Next gate:** Validate a reproducible X4C-WQ internal-flash boot configuration, then verify a recoverable physical boot through a supported method. The SD route is not being pursued. No production image is established.
 
 No camera or LAN contact, device writes, bootloader changes or physical
 boot were part of this run. No device dumps, binaries or credentials are included.
