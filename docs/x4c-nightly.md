@@ -887,3 +887,23 @@ reboots restored stock 1080p RTSP and the boot partition hash matched.
 The pinned nightly contains the omitted `/etc/ssl/certs/ca-certificates.crt`
 (75,924 bytes, 53 certificates). Next trial should include this file in
 the temporary filesystem and require decoded RTSP frames for a pass.
+
+### 2026-12-18 — Physical Majestic RTSP pass
+
+Adding the pinned nightly CA bundle to the temporary filesystem cleared
+the SSL startup failure. All 13 stock media modules were replaced with
+the same 13 open modules in RAM. VPSS and the 30 MiB memory pool passed.
+Majestic Lite master+f4789af reported one SC223A input and a single
+1280×720 H.265 stream at 12 fps, CBR 1,536 kbps. Host ffprobe decoded
+36 frames over RTSP/TCP with an empty error log on a separate test port.
+
+The stock kernel remained in control. Reboot restored stock VI and
+1920×1080 RTSP, with 12 HEVC packets verified. The boot partition hash
+matched. This short test does not establish sustained operation or
+OpenIPC kernel boot. See the [Ethernet installation review](x4c-ethernet-review.md).
+
+SHA-256
+
+- Majestic — `85c31f95a181bf15c1a7af848bf726b737e8aab78bd0c09560108eebe76ce9a2`
+- Inline layout and settings file — `358a7491dec20cfd27263f6225bce654bf06b81012c177f27df59413ee858955`
+- CA bundle — `215d5246b6263799fbce4a61f8f055ae261a47a9223b52db1b5b83257bffe141`
