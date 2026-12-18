@@ -94,3 +94,27 @@ stock loader, accepted kernel and root handoff with verified RAM ranges,
 and an independent reset demonstrated to restore stock even if the new
 kernel or NIC is silent. A timer running in stock Linux cannot prove that.
 Keep replacement kernels in QEMU until those conditions are met.
+
+## Isolated virtual Ethernet follow-up
+
+Two fresh QEMU runs used the identical release, kernel, SquashFS,
+virtual NOR and board emulator hashes above. The only network was a
+virtual wire into a restricted user-mode DHCP backend. A separate
+QEMU 11.1.4 process provided that backend without a board or guest.
+Its SHA-256 was
+`79c6851c9c0e8501d95e579f2b690a9c337a48dc215e43693adee04904afd5d0`.
+The guest container had no external network. Management was forwarded
+only on host loopback.
+
+Both boots mounted the read-only root, obtained an Ethernet lease,
+reported Dropbear startup and reached login with 34 MiB Linux and
+30 MiB media. The first client check did not confirm a host key.
+With a longer handshake window and shorter relay polling interval,
+the second client received a server key and reached the unclaimed
+device setup message. The guest refused the noninteractive command
+with exit 1 as expected from its first-run script. No credentials were
+supplied, terms accepted or account configured.
+
+This verifies virtual DHCP and SSH transport to the setup gate. It
+does not demonstrate an authenticated management shell, physical
+Ethernet under OpenIPC, or a supported stock-to-RAM kernel handoff.
