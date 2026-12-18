@@ -149,3 +149,28 @@ uses doubled frame length at the 25 fps line timing for its 12 setting,
 consistent with 12.5 fps. This source comparison does not establish
 the exact code embedded in Majestic. Neither trial crossed the earlier
 reset window. Two-minute stability and the cause of the reset remain open.
+
+## Restart timing cross-check against ten stock recoveries
+
+Offline comparison after `a1c43008681cf208f3ce71dc138b777904524788`.
+The host wrote the health marker before reading stock uptime and saved
+the service list just afterwards. Subtracting the returned uptime from
+both file times gives a narrower estimate than using the later restart
+summary. Times below assume a stable host clock and unchanged evidence
+timestamps. They are estimates of the new kernel's start, not direct
+measurements of power loss or the last watchdog refresh.
+
+| Relative to the last pre-cleanup marker | Estimated stock boot |
+| --- | --- |
+| Ten other capture, Majestic and diagnostic runs | 4.02–4.39 s afterwards |
+| Interrupted endurance run | 6.14–6.34 s beforehand |
+
+The interrupted run's new kernel began about 62.4–62.6 s after the
+timer acknowledgement, 55.6–55.8 s after service release was reported
+and 5.8–6.1 s after the last memory sample. The release helper waits
+at least two seconds between requesting Sofia shutdown and reporting
+completion. The host cleanup request came too late to explain the reboot.
+The 60-second timeout hypothesis remains plausible. Neither a watchdog
+expiry nor a kernel fault or power interruption was directly observed.
+The short reconnect trial ended before this window. It does not settle
+the cause. No new camera run or configuration change was made.
