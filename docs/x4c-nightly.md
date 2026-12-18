@@ -907,3 +907,22 @@ SHA-256
 - Majestic — `85c31f95a181bf15c1a7af848bf726b737e8aab78bd0c09560108eebe76ce9a2`
 - Inline layout and settings file — `358a7491dec20cfd27263f6225bce654bf06b81012c177f27df59413ee858955`
 - CA bundle — `215d5246b6263799fbce4a61f8f055ae261a47a9223b52db1b5b83257bffe141`
+
+### 2026-12-18 — Two-minute Majestic trial interrupted by reboot
+
+The same 720p12 configuration reached the RTSP listener. The host started
+one RTSP/TCP decoder, with a second connection planned after 120 seconds.
+The test supervisor allowed 190 seconds and the recovery timer remained
+at 300 seconds. Management dropped before the first measurement finished.
+The last of eight samples arrived 40.96 seconds into the probe. Majestic
+resident memory stayed within 4,420–4,428 KiB and free memory within
+4,564–4,704 KiB. No completed frame report was saved. Neither continuous
+decoding nor reconnect was verified.
+
+The boot ID changed. Stock uptime at the post-check was 45.81 seconds,
+about six seconds longer than the time since the host requested reboot.
+This indicates an earlier restart roughly 47 seconds into the probe.
+The recovery timing assertion failed, but stock services, stock VI and
+12 packets of 1080p HEVC returned. The boot partition hash matched.
+The reset cause is unknown. Stop here before another live test. Preserve
+incremental host frame timestamps and the original error on any future run.
