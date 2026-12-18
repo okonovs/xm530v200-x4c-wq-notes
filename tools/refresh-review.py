@@ -54,7 +54,7 @@ def review(rows):
             pending = False
             if row['MemFree'] + row['Inactive(file)'] - row['Dirty'] - row['Writeback'] <= 1024:
                 return
-            if count >= 2 and now - frame <= 1 and (offer is None or now - offer >= 15):
+            if count >= 2 and now - frame <= 1 and (offer is None or now - offer >= 16):
                 offer = now
                 yield round(now - armed, 3)
         elif kind != 'stage':

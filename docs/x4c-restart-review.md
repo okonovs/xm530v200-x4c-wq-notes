@@ -233,3 +233,38 @@ freshness at dispatch, including delayed commands, plus a hard deadline
 on the camera independent of the client. Keep the 300-second stock Linux
 reboot timer separate. If Linux hangs, a physical power cycle may be
 needed. No hardware contact, image changes or proof of watchdog expiry.
+
+## Delayed command rehearsal
+
+Base `7335dab5d641bd908192a7cc443ef066402932c0`. The preceding offsets
+describe the original 15-second host model. With simulated dispatch
+350 ms after sampling, the second recorded run's 15.34 s sample spacing
+left only 14.99 s between the previous simulated refresh and the next
+observation. The camera-side check correctly refused it. The host now
+waits at least 16 s between offers. The helper still requires 15 s from
+the previous action to the next observation. With three-second sampling,
+the synthetic test now ends offers at 145 s. The two saved journals give
+18.948 / 37.350 s and 19.676 / 38.028 s respectively. Reproduce these
+offsets with the offline commands above.
+
+The private host rehearsal used the same C timing checks with a simulated
+device, clock and filesystem type. Both journals passed with 350 ms of
+simulated delay. Stale host samples sent nothing. Delays crossing one
+second or the 160-second cutoff were rejected. A lost acknowledgement
+stopped dispatch without retry. Lock contention, duplicate starts and
+replayed samples were rejected. No hardware was contacted.
+
+Zig 0.14.1 built a static Cortex-A5 helper. The ARM build has no autonomous
+loop. It checks the RAM directory, device identity and boot clock before
+a single refresh. The clock starts just before the separate 300-second
+reboot timer. No timeout change or watchdog disable is requested. Real
+clock support, scheduling delays and watchdog response remain unverified.
+The proposed 125-second trial and six-second reconnect still need approval.
+Stock Linux and media images remain unchanged.
+
+| Private diagnostic component | SHA-256 |
+| --- | --- |
+| Helper source | `921cc43774945279bad2531e947ec7fbc7f6622d3260a034e29a96ac17c1ebda` |
+| ARM build | `005454508a4337057063a6e18d95e40600c4f93a369c1cd1f7aa64c1c1565307` |
+| Host dispatch | `ec00cafa4830b638e4f951ba4a8f1abca87f86289e32c96de0023fe84ce04325` |
+| Trial module | `05369f6e32ec0a73031f353f0c5cbccf4077822516e5aed461908ffbfca77dbc` |

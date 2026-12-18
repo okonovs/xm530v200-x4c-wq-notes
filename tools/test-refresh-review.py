@@ -20,7 +20,7 @@ def journal():
 
 
 rows = list(journal())
-assert list(review(rows)) == list(range(19, 160, 15))
+assert list(review(rows)) == list(range(19, 160, 18))
 for kind, change in [('sample', dict(uptime=1)), ('sample', dict(irq79=[1])),
                      ('memory', dict(MemFree=1024)), ('memory', dict(rss=0)),
                      ('frame', dict(pts_90k=0)), ('frame', dict(kind='end')),
