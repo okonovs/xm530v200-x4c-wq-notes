@@ -118,3 +118,34 @@ supplied, terms accepted or account configured.
 This verifies virtual DHCP and SSH transport to the setup gate. It
 does not demonstrate an authenticated management shell, physical
 Ethernet under OpenIPC, or a supported stock-to-RAM kernel handoff.
+
+## Physical reconnect diagnostic — 2026-12-18
+
+Baseline `ef2f06e433b3ab18ef6368aa7e3af35373a39bad`. Both RAM trials used
+the [same nightly Majestic, CA bundle and settings](x4c-nightly.md#2026-12-18--physical-majestic-rtsp-pass)
+on stock Linux with the same 13 open modules, 34/30 MiB split and one
+SC223A stream. Firmware and image hashes are listed above. The host
+journal stored presentation timestamps and monotonic arrival times for
+each decoded frame, with a separate first-error file.
+
+The first run decoded 251 frames and stopped at the rate check before
+reconnect. For the second run the host retained that check and reported
+its outcome after both connections. The staged payload hashes matched.
+
+| Second run, HEVC 1280×720 | Frames | PTS span | Measured fps | Largest PTS gap |
+| --- | ---: | ---: | ---: | ---: |
+| Initial client | 251 | 19.9996 s | 12.5003 | 84.18 ms |
+| Fresh client | 63 | 4.9578 s | 12.5057 | 82.71 ms |
+
+The second client started 1.26 s after the first exited. Both FFmpeg
+processes exited 0 with no decoder errors. Eleven samples showed Majestic
+resident memory rising from 4,220 KiB at startup to 4,492 KiB at the end,
+peaking at 4,496 KiB. The sampled first CPU count for IRQ 79 stayed zero.
+Both stock reboots restored VI and 1080p RTSP with matching boot hashes.
+
+**Reconnect passed. Exact rate failed twice.** Majestic logged 12 fps.
+The [SC223A driver](https://github.com/OpenIPC/openxiongmai/blob/76bfc5b67b7e26450ddefe2d2087bcf2fbf18f34/libraries/libxmv200/sns_sc223a.c#L199-L250)
+uses doubled frame length at the 25 fps line timing for its 12 setting,
+consistent with 12.5 fps. This source comparison does not establish
+the exact code embedded in Majestic. Neither trial crossed the earlier
+reset window. Two-minute stability and the cause of the reset remain open.
