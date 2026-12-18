@@ -205,3 +205,31 @@ accepted 1,500 frames (124.917 s media, 125.676 s host) followed by
 72 frames (5.917 s media, 6.673 s host). Both legs measured 12.000 fps.
 The private replay script SHA-256 was
 `2221e6946a28cd7f0ed7dc79d01c398ac8a7996a0b7121c8575897e4f3c4e7c4`.
+
+## Offline review of bounded watchdog refreshes
+
+Base `815d181856780761bab985532b2200cea815e271`. Could a host request
+refreshes only while receiving healthy frames and fresh samples, before
+the earlier restart window? In the verified stock module, both open and
+release return zero without servicing the timer. The earlier secondary
+open/close therefore gives no evidence of a refresh. The cause of the
+restart is still unknown.
+
+Run `python3 tools/refresh-review.py PRIVATE_EVENTS_JSONL` on each original
+short physical journal. Relative to the recovery arm request, the model
+found opportunities at 18.948 and 34.285 seconds on the first run, then
+19.676 and 34.959 seconds on the second. Both runs still failed rate.
+The model ends at first decoder exit, before reconnect, or at 160 seconds
+from arm, whichever comes first. No command is generated or sent.
+
+`python3 tools/test-refresh-review.py` checked a synthetic 180-second
+sequence. The final opportunity was at 154 seconds. Interrupt activity,
+a backwards uptime jump, low memory, missing RSS, broken timestamps,
+a decoder exit, an error, cleanup, lost frames or missing samples all
+stopped subsequent opportunities in their respective cases.
+
+Any live implementation still requires owner approval and a check of
+freshness at dispatch, including delayed commands, plus a hard deadline
+on the camera independent of the client. Keep the 300-second stock Linux
+reboot timer separate. If Linux hangs, a physical power cycle may be
+needed. No hardware contact, image changes or proof of watchdog expiry.
