@@ -174,3 +174,34 @@ The 60-second timeout hypothesis remains plausible. Neither a watchdog
 expiry nor a kernel fault or power interruption was directly observed.
 The short reconnect trial ended before this window. It does not settle
 the cause. No new camera run or configuration change was made.
+
+## Host timing rehearsal
+
+Base revision `0479b833919f5f6ffa99344bfdc2388e7cd0277e`. Can the
+decoder finish two minutes of media before two minutes have elapsed?
+Yes. With FFmpeg 9.1, 1,452 decoded frames covered 120.917 seconds of
+assigned timestamps in 0.509 seconds on the host. A 120-second output
+limit can also end one frame short of a full 120-second span.
+
+Run `python3 tools/test-stream-duration.py` for the offline cases and
+`python3 tools/check-stream-duration.py PRIVATE_EVENTS_JSONL` locally
+on a decoder journal. Measure first to last frame on both clocks for
+at least 120 seconds, then at least five seconds in a separate decoder.
+Keep the existing 12 ± 0.15 fps criterion. A rate mismatch, missing end
+record or later cleanup error disqualifies the run. Separately verify
+source, codec, dimensions, Ethernet transport and post-reboot stock health.
+
+The private rehearsal repeated a saved raw 720p HEVC clip with assigned
+12 fps timestamps. The host recorder SHA-256 was
+`ffa614c5a18b2b5ff2b1da040c807a5788776f1c36c51b7123e65d9de663a228`.
+An interrupted input retained 80 frames and the first short-stream error
+through a subsequent cleanup error. The earlier physical reconnect journal
+failed the new duration check as expected. No device contact or image
+changes. Reopening a file exercises decoder restart only. Ethernet
+endurance and live reconnect after two minutes remain unproven.
+
+With real-time pacing and limits of 125 and six seconds, the checker
+accepted 1,500 frames (124.917 s media, 125.676 s host) followed by
+72 frames (5.917 s media, 6.673 s host). Both legs measured 12.000 fps.
+The private replay script SHA-256 was
+`2221e6946a28cd7f0ed7dc79d01c398ac8a7996a0b7121c8575897e4f3c4e7c4`.
