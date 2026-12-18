@@ -268,3 +268,51 @@ Stock Linux and media images remain unchanged.
 | ARM build | `005454508a4337057063a6e18d95e40600c4f93a369c1cd1f7aa64c1c1565307` |
 | Host dispatch | `ec00cafa4830b638e4f951ba4a8f1abca87f86289e32c96de0023fe84ce04325` |
 | Trial module | `05369f6e32ec0a73031f353f0c5cbccf4077822516e5aed461908ffbfca77dbc` |
+
+## Physical Ethernet endurance trial
+
+2026-12-18, base `1e36eca865b4aad71288085df30962acedc8f12f`. One approved
+RAM trial on firmware 000807A8, SC223A, 64 MiB, stock Linux 3.10.103.
+The [nightly media stack](x4c-nightly.md#2026-12-18--physical-majestic-rtsp-pass)
+matched the prior reconnect trial byte for byte in the recorded manifest.
+The only added payload was the bounded helper above. No replacement
+kernel was booted. The camera used Ethernet and the host used separate
+FFmpeg 9.1 HEVC decoders over RTSP/TCP with frame timing preserved.
+
+| 1280×720 | Frames | PTS span | Host span | Measured fps | Max PTS gap |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Initial | 1,563 | 124.963 s | 124.459 s | 12.4997 | 84.90 ms |
+| Reconnect | 75 | 5.918 s | 5.408 s | 12.5048 | 82.66 ms |
+
+The second client started 1.271 s after the first exited. Both exited 0
+with no decoder errors. Maximum host frame interval was 232.02 ms.
+Majestic exited 0 after 139.37 s. The first recorded failure was the
+12 ± 0.15 fps check on both legs. The overall trial exited 1. Duration,
+reconnect and recovery passed. Exact rate and repeatability remain open.
+
+Across 45 samples, peak Majestic RSS was 4,504 KiB and the observed IRQ 79
+count stayed zero. Refreshes were acknowledged 56.387, 74.635, 111.267
+and 129.678 s after the timer request. The host requested stock reboot at
+156.021 s. Surviving the previous restart window is consistent with the
+watchdog hypothesis but does not identify the earlier reset cause.
+
+A frame arriving just after the memory record could suppress dispatch.
+Replaying the private journal with frames within 2 ms of sampling processed
+first reproduced four requests. An offline revision allowing trailing frame
+records produced all seven eligible requests without duplicates. Stale
+sample, delayed command and lost acknowledgement checks still passed.
+The revision has not been run on hardware.
+
+Stock 1920×1080 HEVC returned with 12 packets verified, new boot identity,
+stock VI and services, no open media drivers, unchanged launcher metadata
+and matching boot partition digest. Both tunnels closed, Safe Mode rollback
+was delivered and a fresh check confirmed forwarding off and no listeners.
+No flash or environment writes were requested.
+
+| Component | SHA-256 |
+| --- | --- |
+| Host session | `4a796d460daf52c2fac6412fd1bd65dc3f144a79075c0f9f81045df70530e5b6` |
+| Payload and layout hash manifest | `b8778d46866930c0eeef9b8fe423a6a485e6671866710ffe32d16ef920abe350` |
+| Majestic settings | `358a7491dec20cfd27263f6225bce654bf06b81012c177f27df59413ee858955` |
+| Layout | `9c554b59729cb1e872ecfd1962e24f6572fcf8b4f674d4d8cc5d9971738f6133` |
+| Revised dispatch, offline only | `bcd863e5ff8c0a3bfa390cbbd7b418d01be52b89cad469b2e1096d276e2c99c4` |

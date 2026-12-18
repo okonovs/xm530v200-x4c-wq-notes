@@ -2,8 +2,11 @@
 
 This project is working toward a reproducible [OpenIPC](https://openipc.org/)
 port for the Xiongmai XM530V200 X4C-WQ camera. The target is a camera that boots
-OpenIPC and produces a **real, independently decodable H.265 stream**. It is a
-work in progress, and no working OpenIPC video stream has been demonstrated.
+OpenIPC and produces a **real, independently decodable H.265 stream**. On 2026-12-18,
+[Majestic on stock Linux](docs/x4c-restart-review.md#physical-ethernet-endurance-trial)
+streamed 720p HEVC for over two minutes and a fresh client reconnected.
+The configured 12 fps measured 12.50 fps. Full OpenIPC boot on this
+camera remains unverified.
 
 ## OpenIPC port: current state
 
